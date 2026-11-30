@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Geogebra (`@webwriter/geogebra@2.1.2`)
-[License: MIT](LICENSE) · Version 2.1.2 · `npm install @webwriter/geogebra`
+# Geogebra (`@webwriter/geogebra@2.2.0`)
+[License: MIT](LICENSE) · Version 2.2.0 · `npm install @webwriter/geogebra`
 
 Use the mathematics learning apps of GeoGebra for algebra and geometry.
 <!-- webwriter:metadata:end -->
