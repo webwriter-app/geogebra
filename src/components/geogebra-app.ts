@@ -38,9 +38,13 @@ declare global {
  * `image/png` and `image/svg+xml` export the picture of the graphics view; both need the loaded applet and are lossy
  * (no construction steps, no algebra view). A file that is no zip archive is refused before the widget changes.
  *
+ * @data {schemas/construction.schema.json} - The edited or imported construction.
  * @part applet - The iframe that holds the GeoGebra applet.
+ * @cssprop --ww-text-color - Text color of the widget (the note shown when printing without a loaded applet).
+ * @cssprop --ww-font-family - Font of the widget.
+ * @cssprop --ww-link-color - Color of the focus ring around the applet.
  * @fires focus - Fired when the GeoGebra applet gains focus.
- * @fires ggb-load - Fired when the GeoGebra API is ready. The event detail contains the API instance.
+ * @fires ggb-load - Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
  */
 export class GeogebraApp extends LitElementWw {
   static styles = geogebraAppStyles
@@ -77,7 +81,7 @@ export class GeogebraApp extends LitElementWw {
   })
 
   /**
-   * Custom CSS styles to apply to the GeoGebra applet.
+   * Advanced: CSS text injected into the applet's iframe. It replaces the default rules, which align the app header (and on `<webwriter-geogebra>` also hide undo/redo). Usually leave unset.
    */
   @property({type: String})
   accessor ggbStyles: string = css`
@@ -87,25 +91,25 @@ export class GeogebraApp extends LitElementWw {
   `.cssText
 
   /**
-   * app name, default: "classic". "graphing" …​ GeoGebra Graphing Calculator "geometry" …​ GeoGebra Geometry "3d" …​ GeoGebra 3D Graphing Calculator "classic" …​ GeoGebra Classic "suite" …​ GeoGebra Calculator Suite "evaluator" …​ Equation Editor "scientific" …​Scientific Calculator "notes" …​ GeoGebra Notes
+   * The GeoGebra app. Each tag sets its own (see its description; the listed default is the classic tag's). Set it only to switch apps, e.g. to "evaluator": the equation editor, a math input field.
    */
   @property({type: String, attribute: true, reflect: true})
   accessor type: "classic" | "geometry" | "3d" | "suite" | "evaluator" | "scientific" | "notes" = "classic"
 
   /**
-   * Applet width
+   * Initial applet width in pixels. The widget then fits the applet to its container (300 to 2100 px wide, 16:9), so this does not set the displayed size.
    */
   @property({type: Number, attribute: true, reflect: true})
   accessor width: number = 800
 
   /**
-   * Applet height
+   * Initial applet height in pixels. Like `width`, it does not set the displayed size (16:9, at least 18rem high).
    */
   @property({type: Number, attribute: true, reflect: true})
   accessor height: number = 450
 
   /**
-   * Source of the GeoGebra file to load (base64-encoded string, material ID prefixed with "ggbid:", or file URL)
+   * Construction to load: "ggbid:<id>" for the material at geogebra.org/m/<id>, or the URL of a .ggb file. Leave out for a blank app. Edits and imports go to the data block instead.
    */
   @property({type: String, attribute: true, reflect: true, converter: {
     fromAttribute: (value: string | null) => value,
@@ -114,307 +118,339 @@ export class GeogebraApp extends LitElementWw {
   accessor src: string | undefined
 
   /**
-   * Color of the border line drawn around the applet panel (as hex rgb string). Default: gray
+   * Color of the border line around the applet, e.g. "#cccccc".
    */
   @property({type: String, attribute: true, reflect: true})
   accessor borderColor: string = "gray"
 
   /**
-   * Size of applet's border radius in pixels.
+   * Corner radius of the applet border in pixels.
    */
   @property({type: Number, attribute: true, reflect: true})
   accessor borderRadius: number = 1
 
   /**
-   * States whether right clicks should be handled by the applet. Setting this parameter to "false" disables context menus, properties dialogs and right-click-zooming. Default: true. NB also enables/disables some keyboard shortcuts eg Delete and Ctrl + R (recompute all objects). Default: true
+   * Whether right-click opens context menus and object properties; "false" also turns off some shortcuts such as Delete.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor enableRightClick = true
 
   /**
-   * States whether labels can be dragged. Default: true
+   * Whether learners can drag object labels.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor enableLabelDrags = true
 
   /**
-   * States whether the Graphics View(s) should be moveable using Shift mouse drag (or. Ctrl + mouse drag) or zoomable using Shift + mouse wheel (or Ctrl + mouse wheel). Setting this parameter to "false" disables moving and zooming of the drawing pad. Default: true
+   * Whether learners can pan (Shift or Ctrl + drag) and zoom (Shift or Ctrl + wheel) the graphics view; "false" turns off moving and zooming the view altogether, so the visible area stays fixed. Hide the zoom buttons too, with `showzoombuttons="false"`.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor enableShiftDragZoom = true
 
   /**
-   * States whether the zoom in / zoom out / home buttons should be shown in the Graphics View or not. Default: false
+   * Whether zoom in, zoom out and home buttons appear in the graphics view.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
-  accessor showZoomButtons = false
+  accessor showZoomButtons = true
 
   /**
-   * States whether error dialogs will be shown if an invalid input is entered (using the Input Bar or JavaScript) Default: true
+   * Whether invalid input shows an error dialog.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor errorDialogsActive = true
 
   /**
-   * States whether the menubar of GeoGebra should be shown in the applet. Default: false
+   * Whether GeoGebra's menu bar is shown.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor showMenuBar = false
 
   /**
-   * States whether the toolbar with the construction mode buttons should be shown in the applet. Default: false
+   * Whether the toolbar with the construction tools is shown; `customtoolbar` chooses its tools.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor showToolBar = true
 
   /**
-   * States whether the toolbar help text right to the toolbar buttons should be shown in the applet
+   * Whether a help text for the selected tool appears next to the toolbar.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor showToolBarHelp = false
 
   /**
-   * Sets the toolbar according to a custom toolbar string where the int values are Toolbar Mode Values, `,` adds a separator within a menu, `|` starts a new menu and `||` adds a separator in the toolbar before starting a new menu. This will override the saved toolbar from the .ggb file / base64 string. Custom tools are numbered 100 001, 100 002, etc
+   * Tools in the toolbar: GeoGebra tool numbers, spaces between tools of one menu, "|" before the next menu, "," a separator in a menu. "0 | 1 | 15 | 10" gives Move, Point, Segment, Circle. Overrides the file's toolbar.
    */
   @property({type: String, attribute: true, reflect: true})
   accessor customToolBar: string | undefined
 
   /**
-   * States whether the algebra input line (with input field, greek letters and command list) should be shown in the applet. Default: false
+   * Whether the input line is shown, where learners type objects and commands such as f(x) = x^2 or Circle(A, 3).
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor showAlgebraInput = true
 
   /**
-   * States whether a small icon (GeoGebra ellipse) should be shown in the upper right corner of the applet. Clicking on this icon resets the applet (i.e. it reloads the file given in the filename parameter). Default: false
+   * Whether an icon in the upper right corner resets the applet to the construction it loaded with.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor showResetIcon = false
 
   /**
-   * ISO language string. GeoGebra tries to set your local language automatically (if it is available among the supported languages, of course). The default language for unsupported languages is English. If you want to specify a certain language manually, please use this parameter.
+   * Applet language as an ISO 639-1 code such as "de". Usually leave out: the applet follows the nearest lang attribute, i.e. the document language.
    */
   @property({type: String, attribute: true, reflect: true})
   accessor language: string | undefined
 
   /**
-   * ISO country string. This parameter only makes sense if you use it together with the language parameter.
+   * ISO 3166 country code such as "AT" for a regional variant of the language. Left out, it is the region of the document language (none when `language` is set).
    */
   @property({type: String, attribute: true, reflect: true})
   accessor country: string | undefined
 
   /**
-   * This parameter allows you to specify the argument passed to the JavaScript function ggbOnInit(), which is called once the applet is fully initialised. This is useful when you have multiple applets on a page.
+   * Id passed to GeoGebra as the applet id (the argument of ggbOnInit). Usually leave out.
    */
   @property({type: String, attribute: true, reflect: true})
   accessor appletId: string | undefined
 
   /**
-   * Determines whether the Style Bar can be shown (or will be shown if just Graphics View 1 is showing). Default: false
+   * Whether the style bar (color, line style and label of the selected object) can be shown.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor allowStyleBar = false
 
   /**
-   * Determines whether random numbers should be randomized on file load. Useful when you want the app to reload in exactly the same state it was saved. Default: true
+   * Whether random numbers in the construction are drawn anew on each load; "false" keeps the saved values.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor randomize = true
 
   /**
-   * Specify seed for random numbers. Note that if you save a state of the app after user interacted with it and try to reload that state with the same randomSeed, you may get a different result. Use randomize for those use-cases.
+   * Integer seed for random numbers, so that every load draws the same values.
    */
   @property({type: Number, attribute: true, reflect: true})
   accessor randomSeed: number | undefined
 
   /**
-   * When true, GeoGebra: runs ggbOnInit from HTML, ignores ggbOnInit from file, and ignores JS update scripts of objects in file. When false, GeoGebra: ignores ggbOnInit from HTML (use appletOnLoad parameter of GGBApplet instead), runs ggbOnInit from file, and runs JS update scripts of objects in file. Default: false
+   * Advanced: "true" ignores the scripts saved in the construction (ggbOnInit and object update scripts); "false" runs them.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor useBrowserForJs = false
 
   /**
-   * Determines whether logging is shown in the Browser's console. Default: false
+   * Whether GeoGebra writes log messages to the browser console.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor showLogging = false
 
   /**
-   * Determines the sensitivity of object selection. The default value of 3 is usually fine to select and drag objects both with the mouse and touch. Use larger values (e.g. 4 or 5) to make it easier to select and drag objects. Default: 3
+   * How easily pointer and touch select and drag objects; larger values (4 or 5) make it easier.
    */
   @property({type: Number, attribute: true, reflect: true})
   accessor capturingThreshold = 3
 
   /**
-   * Determines whether file saving, file loading, sign in and Options > Save settings are enabled. This argument is ignored when menubar is not showing. Default: true
+   * Whether the menu offers saving, opening, sign-in and saving settings; matters only with `showmenubar`. `<webwriter-geogebra>` defaults to "false".
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor enableFileFeatures = true
 
   /**
-   * Determines whether Undo and Redo icons are shown. This argument is ignored when toolbar is not showing. Default: true
+   * No effect yet: the widget does not pass it to GeoGebra. Undo and redo show with the toolbar, except on `<webwriter-geogebra>`, whose `ggbstyles` hide them.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor enableUndoRedo = true
 
   /**
-   * For values see SetPerspective_Command in the GeoGebra Manual. Just for a blank start ie shouldn't be used with material_id, filename or ggbBase64 parameters
+   * Views of a blank app (without `src`), as GeoGebra perspective letters: A algebra, G graphics, D graphics 2, T 3D graphics, S spreadsheet, C CAS, B probability, L construction protocol; e.g. "AG".
    */
   @property({type: String, attribute: true, reflect: true})
   accessor perspective: string | undefined
 
   /**
-   * Whether 3D should be enabled (for exam mode).
+   * Whether 3D graphics are available; "false" removes them, e.g. for a test. Left out, the app decides.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor enable3d: boolean | undefined
 
   /**
-   * Whether CAS should be enabled (for exam mode).
+   * Whether the CAS (symbolic algebra: Solve, Factor, …) is available; "false" turns it off, e.g. for a test. Left out, the app decides.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor enableCAS: boolean | undefined
 
   /**
-   * Determines whether input bar should be shown in algebra, on top of the applet or under the applet. When left empty (default), the position depends on file.
+   * Where the input line appears: "algebra" inside the algebra view, "top" or "bottom" of the applet. Left out, the construction decides.
    */
   @property({type: String, attribute: true, reflect: true})
   accessor algebraInputPosition: "algebra" | "top" | "bottom" | undefined
 
   /**
-   * When set to true, this prevents the applet from getting focus automatically at the start. Default: false
+   * Whether the applet must not take the focus when it starts.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor preventFocus = false
 
   /**
-   * Name of CSS class that is used as container; applet will scale to fit into the container.
+   * GeoGebra's scaling container (a CSS class). Leave out: the widget already fits the applet to its container.
    */
   @property({type: String, attribute: true, reflect: true})
   accessor scaleContainerClass: string | undefined
 
   /**
-   * `true` to restrict the width of the applet and compute height automatically, add autoHeight: true. `false` if you want the applet to be restricted by both width and height of the container
+   * Only with `scalecontainerclass`: whether GeoGebra computes the height from the width.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor autoHeight = true
 
   /**
-   * Determines whether automatic scaling may scale the applet up. Default: false
+   * Only with `scalecontainerclass`: whether GeoGebra may scale the applet up.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor allowUpscale = false
 
   /**
-   * Determines whether a preview image and a play button should be rendered in place of the applet. Pushing the play button initializes the applet. Default: false
+   * Whether a preview image with a play button stands in for the applet until a learner clicks it.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor playButton = false
 
   /**
-   * Ratio by which the applet should be scaled (eg. 2 makes the applet 2 times bigger, including all texts and UI elements). Default: 1
+   * Scale factor of the whole applet, texts and buttons included; 2 doubles it.
    */
   @property({type: Number, attribute: true, reflect: true})
   accessor scale = 1
 
   /**
-   * Whether animation button should be visible
+   * Whether a play/pause button for animations (e.g. animated sliders) is shown in the graphics view.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor showAnimationButton = false
 
   /**
-   * Whether fullscreen button should be visible
+   * Whether a fullscreen button is shown.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
-  accessor showFullscreenButton = false
+  accessor showFullscreenButton = true
 
   /**
-   * Whether suggestion buttons (special points, solve) in Algebra View should be visible
+   * Whether suggestion buttons (special points, solve) appear in the algebra view.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor showSuggestionButtons = false
 
   /**
-   * Whether "Welcome" tooltip should be shown
+   * Whether GeoGebra's welcome tooltip appears at the start.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor showStartTooltip = false
 
   /**
-   * String composed of number of decimal places and flags — valid flags are "s" for significant digits and "r" for rational numbers. Hence "10" means 10 decimal places, "10s" stands for 10 significant digits.
+   * Displayed precision: decimal places, or significant digits with "s" ("2" rounds to 2 decimal places, "4s" to 4 significant digits). Left out, the construction decides.
    */
   @property({type: String, attribute: true, reflect: true})
   accessor rounding: string | undefined
 
   /**
-   * Whether buttons should have shadow
+   * Whether buttons in the graphics view have shadows.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor buttonShadows = false
 
   /**
-   * Relative radius of button's rounded border. The border radius in pixels is buttonRounding * height /2, where height is the height of the button. Default: 0.2
+   * Corner radius of buttons in the graphics view, relative to half their height (radius = value × height / 2).
    */
   @property({type: Number, attribute: true, reflect: true})
   accessor buttonRounding = 0.2
 
   /**
-   * Border color of buttons on the graphics view. Default is black, if the button background is white, otherwise one shade darker than the background color
+   * Border color of buttons in the graphics view, e.g. "#000000". Left out: black on white buttons, otherwise a shade darker than the button.
    */
   @property({type: String, attribute: true, reflect: true})
   accessor buttonBorderColor: string | undefined
 
   /**
-   * Background color of the evaluator app
+   * Background color of the equation editor (type "evaluator" only), e.g. "#ffffff".
    */
   @property({type: String, attribute: true, reflect: true})
   accessor editorBackgroundColor: string | undefined
 
   /**
-   * Foreground (text) color of the equation editor (appname = "evaluator")
+   * Text color of the equation editor (type "evaluator" only), e.g. "#000000".
    */
   @property({type: String, attribute: true, reflect: true})
   accessor editorForegroundColor: string | undefined
 
   /**
-   * Whether editor is in text mode or not (appname = "evaluator"). Default: false
+   * Whether the equation editor (type "evaluator") starts in text mode.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor textmode = false
 
   /**
-   * Whether to show keyboard when input is focused. When set to true, keyboard is always shown, for false it never appears, for auto it's shown unless closed by user. Default: true in evaluator app, auto in other apps
+   * Whether the on-screen keyboard opens when an input is focused: "true" always, "false" never. Left out: always in the equation editor, otherwise until the learner closes it.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor showKeyboardOnFocus: boolean | undefined
 
   /**
-   * Which keyboard is shown for equation editor (appname = "evaluator")
+   * On-screen keyboard of the equation editor (type "evaluator"): "scientific", "normal" or "notes".
    */
   @property({type: String, attribute: true, reflect: true})
   accessor keyboardType: "scientific" | "normal" | "notes" | undefined
 
   /**
-   * Whether the Graphics View and Graphics View 2 should be transparent
+   * Whether the graphics views have a transparent background.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor transparentGraphics = false
 
   /**
-   * Whether running JavaScript from material files is disabled or not.
+   * Whether JavaScript saved in the construction is blocked.
+   * @type {"true" | "false"}
    */
   @property({type: Boolean, attribute: true, reflect: true, converter: booleanAttributeConverter})
   accessor disabledJavaScript = false
 
   /**
-   * When set, the keyboard should be attached to the first element in DOM that fits the selector.
+   * CSS selector of an element to hold the on-screen keyboard. Leave out: the applet runs in the widget's own iframe.
    */
   @property({type: String, attribute: true, reflect: true})
   accessor detachedKeyboardParent: string | undefined
 
   /**
    * Used to force reset of the applet. Increment this property to reset the applet.
+   * @internal
    */
   @property({type: Number})
   protected accessor resetKey: number = 0
@@ -534,12 +570,14 @@ export class GeogebraApp extends LitElementWw {
     }
   }
 
+  /** Replaces the construction with the first of the given .ggb files (the "Import construction" action). */
   async importConstruction(files: File[]) {
     const file = files[0]
     if (!file || !this.isConnected) return
     this.src = ggbDataUrl(bytesToBase64(new Uint8Array(await file.arrayBuffer())))
   }
 
+  /** Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive. */
   async importGgb(file: File) {
     const bytes = new Uint8Array(await file.arrayBuffer())
     if (!isGgbArchive(bytes)) throw new Error(this.msg("The file is not a GeoGebra construction (.ggb)."))
@@ -547,18 +585,21 @@ export class GeogebraApp extends LitElementWw {
     return () => { this.src = src }
   }
 
+  /** The current construction as a .ggb file, or null when there is none. */
   exportGgb() {
     const base64 = this.api?.getBase64() || dataUrlPayload(this.src)
     if (!base64) return null
     return new File([base64ToBytes(base64) as BlobPart], "construction.ggb", {type: GGB_MEDIA_TYPE})
   }
 
+  /** A PNG picture of the graphics view, or null while the applet is not loaded. */
   exportPng() {
     const base64 = this.api?.getPNGBase64(1, false, 72)
     if (!base64) return null
     return new File([base64ToBytes(base64) as BlobPart], "construction.png", {type: "image/png"})
   }
 
+  /** An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer. */
   exportSvg() {
     const api = this.api
     if (!api) return null
@@ -632,6 +673,7 @@ export class GeogebraApp extends LitElementWw {
     this.resizer.observe(iframe)
   }
 
+  /** Focuses the applet's iframe. */
   focus(options?: FocusOptions) {
     this.renderRoot.querySelector("iframe")?.focus(options)
   }

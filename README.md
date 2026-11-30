@@ -1,785 +1,418 @@
-# Geogebra (`@webwriter/geogebra@2.1.2`)
-[License: MIT](LICENSE) | Version: 2.1.2
+<!-- webwriter:metadata:start -->
+# Geogebra (`@webwriter/geogebra@2.2.0`)
+[License: MIT](LICENSE) · Version 2.2.0 · `npm install @webwriter/geogebra`
 
 Use the mathematics learning apps of GeoGebra for algebra and geometry.
+<!-- webwriter:metadata:end -->
 
+<!-- webwriter:manual:start -->
+GeoGebra's math apps as widgets. They load GeoGebra from geogebra.org, so readers need an internet connection.
 
+**Which tag.** `<webwriter-geogebra-geometry>` for ruler-and-compass constructions; `<webwriter-geogebra-classic>` for graphs with algebra view, spreadsheet or CAS, and whenever you set `perspective`; `<webwriter-geogebra-3d>` for 3D; `<webwriter-geogebra>` (Calculator Suite) when learners should pick the calculator; `<webwriter-geogebra-scientific>` for a plain calculator; `<webwriter-geogebra-notes>` for a whiteboard. For the equation editor, add `type="evaluator"` to any tag.
 
+**Content.** Markup cannot build a construction object by object: there are no child elements to author and no attribute for GeoGebra commands. Load one with `src`: turn a material link from the author, such as geogebra.org/m/abcd1234, into `src="ggbid:abcd1234"`, and never invent an id. A material opens in the app of the tag; use `<webwriter-geogebra-classic>`, which has every view, when you do not know its app. Without `src` the app starts blank. The widget saves edits and imports in its data block, which then replaces `src`. Write nothing inside the tag, not even a fallback text; put the task in the document next to it.
 
+**On/off attributes take the strings "true" and "false"**, unlike HTML boolean attributes: write `showtoolbar="false"` or `enablecas="true"`. A bare attribute such as `showmenubar` counts as false; a missing one keeps its default.
+
+**Common settings.**
+- Limit the tools with `customtoolbar`, using GeoGebra's tool numbers: 0 Move, 1 Point, 2 Line, 3 Parallel line, 4 Perpendicular line, 5 Intersect, 8 Perpendicular bisector, 9 Angle bisector, 10 Circle with center through point, 15 Segment, 16 Polygon, 19 Midpoint, 36 Angle, 38 Distance or length. It limits only the toolbar: learners can still type commands in the input line (hide it with `showalgebrainput="false"`) and edit object definitions in the right-click properties (`enablerightclick="false"` turns them off, and with them shortcuts such as Delete, so learners remove mistakes with undo). A task text may ask only for tools in the list: to have learners measure, include 38 or 36.
+- Explore only, no constructing: `showtoolbar="false" showalgebrainput="false" enablerightclick="false"`, optionally `showreseticon="true"`. Learners can still drag free points and sliders. Add `enableshiftdragzoom="false" showzoombuttons="false"` to keep the view fixed.
+
+```html
+<webwriter-geogebra-geometry customtoolbar="0 | 1 | 15 | 10 | 5" showalgebrainput="false"></webwriter-geogebra-geometry>
+<webwriter-geogebra-classic src="ggbid:abcd1234" showtoolbar="false" showalgebrainput="false" showreseticon="true"></webwriter-geogebra-classic>
+```
+<!-- webwriter:manual:end -->
+
+<!-- webwriter:reference:start -->
+## Usage
+Each widget is a custom element with a script and a stylesheet. From a CDN:
+
+```html
+<link href="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/dist/widgets/webwriter-geogebra.css" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/dist/widgets/webwriter-geogebra.js"></script>
+<webwriter-geogebra></webwriter-geogebra>
+```
+
+With a bundler, run `npm install @webwriter/geogebra` and import `@webwriter/geogebra/widgets/webwriter-geogebra.js`.
 
 ## `WebwriterGeogebra` (`<webwriter-geogebra>`)
-A GeoGebra Calculator Suite widget.
 
-### Usage
+GeoGebra Calculator Suite (type "suite"): learners switch between GeoGebra's graphing, geometry, 3D and CAS calculators in one applet; use it for open exploration. Load a construction with `src` or leave it out for a blank app.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/widgets/webwriter-geogebra.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/widgets/webwriter-geogebra.js"></script>
-<webwriter-geogebra></webwriter-geogebra>
+Unlike the other tags, it has no undo and redo buttons (its `ggbstyles` hide them) and `enablefilefeatures` defaults to "false".
+
+**Shared attributes:** `ggbstyles`, `type`, `width`, `height`, `src`, `bordercolor`, `borderradius`, `enablerightclick`, `enablelabeldrags`, `enableshiftdragzoom`, `showzoombuttons`, `errordialogsactive`, `showmenubar`, `showtoolbar`, `showtoolbarhelp`, `customtoolbar`, `showalgebrainput`, `showreseticon`, `language`, `country`, `appletid`, `allowstylebar`, `randomize`, `randomseed`, `usebrowserforjs`, `showlogging`, `capturingthreshold`, `enablefilefeatures`, `enableundoredo`, `perspective`, `enable3d`, `enablecas`, `algebrainputposition`, `preventfocus`, `scalecontainerclass`, `autoheight`, `allowupscale`, `playbutton`, `scale`, `showanimationbutton`, `showfullscreenbutton`, `showsuggestionbuttons`, `showstarttooltip`, `rounding`, `buttonshadows`, `buttonrounding`, `buttonbordercolor`, `editorbackgroundcolor`, `editorforegroundcolor`, `textmode`, `showkeyboardonfocus`, `keyboardtype`, `transparentgraphics`, `disabledjavascript`, `detachedkeyboardparent` (see Shared attributes).
+
+**Data block:** The edited or imported construction.
+
+<details>
+<summary>JSON Schema</summary>
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/geogebra@2/schemas/construction.schema.json",
+  "title": "GeoGebra construction",
+  "description": "The construction as edited in the applet or imported; the widget writes it, never write it by hand. It wins over the src attribute, which the widget then removes.",
+  "type": "object",
+  "properties": {
+    "src": {
+      "type": "string",
+      "pattern": "^data:[^,]*;base64,",
+      "description": "The .ggb file (a zip archive) as a base64 data URL: \"data:application/vnd.geogebra.file;base64,…\". A value that does not start with \"data:\" is ignored."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/geogebra
-```
+**Events:**
+- `focus`: Fired when the GeoGebra applet gains focus.
+- `ggb-load`: Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
 
-```html
-<link href="@webwriter/geogebra/widgets/webwriter-geogebra.css" rel="stylesheet">
-<script type="module" src="@webwriter/geogebra/widgets/webwriter-geogebra.js"></script>
-<webwriter-geogebra></webwriter-geogebra>
-```
+**CSS parts:**
+- `applet`: The iframe that holds the GeoGebra applet.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `type` (`type`) | `"classic" \| "geometry" \| "3d" \| "suite" \| "evaluator" \| "scientific" \| "notes"` | app name, default: "classic". "graphing" …​ GeoGebra Graphing Calculator "geometry" …​ GeoGebra Geometry "3d" …​ GeoGebra 3D Graphing Calculator "classic" …​ GeoGebra Classic "suite" …​ GeoGebra Calculator Suite "evaluator" …​ Equation Editor "scientific" …​Scientific Calculator "notes" …​ GeoGebra Notes | `"suite"` | ✓ |
-| `showZoomButtons` (`showZoomButtons`) | `boolean` | States whether the zoom in / zoom out / home buttons should be shown in the Graphics View or not. Default: false | `true` | ✓ |
-| `showFullscreenButton` (`showFullscreenButton`) | `boolean` | Whether fullscreen button should be visible | `true` | ✓ |
-| `enableFileFeatures` (`enableFileFeatures`) | `boolean` | Determines whether file saving, file loading, sign in and Options > Save settings are enabled. This argument is ignored when menubar is not showing. Default: true | `false` | ✓ |
-| `enableUndoRedo` (`enableUndoRedo`) | `boolean` | Determines whether Undo and Redo icons are shown. This argument is ignored when toolbar is not showing. Default: true | `false` | ✓ |
-| `ggbStyles` (`ggbStyles`) | `string` | Custom CSS styles to apply to the GeoGebra applet. | - | ✗ |
-| `WebwriterGeogebra.options` | - | - | `geogebraOptions` | ✗ |
-| `WebwriterGeogebra.actions` | `object` | - | `{ importConstruction: { label: (widget: {msg: MsgFn}) => ({_: widget.msg("Import construction")}), input: {type: "file" as const, accept: ".ggb", multiple: false}, }, }` | ✗ |
-| `WebwriterGeogebra.convertFrom` | `object` | - | `{".ggb": "importGgb"}` | ✗ |
-| `WebwriterGeogebra.convertTo` | `object` | - | `{".ggb": "exportGgb", "image/png": "exportPng", "image/svg+xml": "exportSvg"}` | ✗ |
-| `msg` | `MsgFn` | - | - | ✗ |
-| `width` (`width`) | `number` | Applet width | `800` | ✓ |
-| `height` (`height`) | `number` | Applet height | `450` | ✓ |
-| `src` (`src`) | `string \| undefined` | Source of the GeoGebra file to load (base64-encoded string, material ID prefixed with "ggbid:", or file URL) | - | ✓ |
-| `borderColor` (`borderColor`) | `string` | Color of the border line drawn around the applet panel (as hex rgb string). Default: gray | `"gray"` | ✓ |
-| `borderRadius` (`borderRadius`) | `number` | Size of applet's border radius in pixels. | `1` | ✓ |
-| `enableRightClick` (`enableRightClick`) | `boolean` | States whether right clicks should be handled by the applet. Setting this parameter to "false" disables context menus, properties dialogs and right-click-zooming. Default: true. NB also enables/disables some keyboard shortcuts eg Delete and Ctrl + R (recompute all objects). Default: true | `true` | ✓ |
-| `enableLabelDrags` (`enableLabelDrags`) | `boolean` | States whether labels can be dragged. Default: true | `true` | ✓ |
-| `enableShiftDragZoom` (`enableShiftDragZoom`) | `boolean` | States whether the Graphics View(s) should be moveable using Shift mouse drag (or. Ctrl + mouse drag) or zoomable using Shift + mouse wheel (or Ctrl + mouse wheel). Setting this parameter to "false" disables moving and zooming of the drawing pad. Default: true | `true` | ✓ |
-| `errorDialogsActive` (`errorDialogsActive`) | `boolean` | States whether error dialogs will be shown if an invalid input is entered (using the Input Bar or JavaScript) Default: true | `true` | ✓ |
-| `showMenuBar` (`showMenuBar`) | `boolean` | States whether the menubar of GeoGebra should be shown in the applet. Default: false | `false` | ✓ |
-| `showToolBar` (`showToolBar`) | `boolean` | States whether the toolbar with the construction mode buttons should be shown in the applet. Default: false | `true` | ✓ |
-| `showToolBarHelp` (`showToolBarHelp`) | `boolean` | States whether the toolbar help text right to the toolbar buttons should be shown in the applet | `false` | ✓ |
-| `customToolBar` (`customToolBar`) | `string \| undefined` | Sets the toolbar according to a custom toolbar string where the int values are Toolbar Mode Values, `,` adds a separator within a menu, `\|` starts a new menu and `\|\|` adds a separator in the toolbar before starting a new menu. This will override the saved toolbar from the .ggb file / base64 string. Custom tools are numbered 100 001, 100 002, etc | - | ✓ |
-| `showAlgebraInput` (`showAlgebraInput`) | `boolean` | States whether the algebra input line (with input field, greek letters and command list) should be shown in the applet. Default: false | `true` | ✓ |
-| `showResetIcon` (`showResetIcon`) | `boolean` | States whether a small icon (GeoGebra ellipse) should be shown in the upper right corner of the applet. Clicking on this icon resets the applet (i.e. it reloads the file given in the filename parameter). Default: false | `false` | ✓ |
-| `language` (`language`) | `string \| undefined` | ISO language string. GeoGebra tries to set your local language automatically (if it is available among the supported languages, of course). The default language for unsupported languages is English. If you want to specify a certain language manually, please use this parameter. | - | ✓ |
-| `country` (`country`) | `string \| undefined` | ISO country string. This parameter only makes sense if you use it together with the language parameter. | - | ✓ |
-| `appletId` (`appletId`) | `string \| undefined` | This parameter allows you to specify the argument passed to the JavaScript function ggbOnInit(), which is called once the applet is fully initialised. This is useful when you have multiple applets on a page. | - | ✓ |
-| `allowStyleBar` (`allowStyleBar`) | `boolean` | Determines whether the Style Bar can be shown (or will be shown if just Graphics View 1 is showing). Default: false | `false` | ✓ |
-| `randomize` (`randomize`) | `boolean` | Determines whether random numbers should be randomized on file load. Useful when you want the app to reload in exactly the same state it was saved. Default: true | `true` | ✓ |
-| `randomSeed` (`randomSeed`) | `number \| undefined` | Specify seed for random numbers. Note that if you save a state of the app after user interacted with it and try to reload that state with the same randomSeed, you may get a different result. Use randomize for those use-cases. | - | ✓ |
-| `useBrowserForJs` (`useBrowserForJs`) | `boolean` | When true, GeoGebra: runs ggbOnInit from HTML, ignores ggbOnInit from file, and ignores JS update scripts of objects in file. When false, GeoGebra: ignores ggbOnInit from HTML (use appletOnLoad parameter of GGBApplet instead), runs ggbOnInit from file, and runs JS update scripts of objects in file. Default: false | `false` | ✓ |
-| `showLogging` (`showLogging`) | `boolean` | Determines whether logging is shown in the Browser's console. Default: false | `false` | ✓ |
-| `capturingThreshold` (`capturingThreshold`) | `number` | Determines the sensitivity of object selection. The default value of 3 is usually fine to select and drag objects both with the mouse and touch. Use larger values (e.g. 4 or 5) to make it easier to select and drag objects. Default: 3 | `3` | ✓ |
-| `perspective` (`perspective`) | `string \| undefined` | For values see SetPerspective_Command in the GeoGebra Manual. Just for a blank start ie shouldn't be used with material_id, filename or ggbBase64 parameters | - | ✓ |
-| `enable3d` (`enable3d`) | `boolean \| undefined` | Whether 3D should be enabled (for exam mode). | - | ✓ |
-| `enableCAS` (`enableCAS`) | `boolean \| undefined` | Whether CAS should be enabled (for exam mode). | - | ✓ |
-| `algebraInputPosition` (`algebraInputPosition`) | `"algebra" \| "top" \| "bottom" \| undefined` | Determines whether input bar should be shown in algebra, on top of the applet or under the applet. When left empty (default), the position depends on file. | - | ✓ |
-| `preventFocus` (`preventFocus`) | `boolean` | When set to true, this prevents the applet from getting focus automatically at the start. Default: false | `false` | ✓ |
-| `scaleContainerClass` (`scaleContainerClass`) | `string \| undefined` | Name of CSS class that is used as container; applet will scale to fit into the container. | - | ✓ |
-| `autoHeight` (`autoHeight`) | `boolean` | `true` to restrict the width of the applet and compute height automatically, add autoHeight: true. `false` if you want the applet to be restricted by both width and height of the container | `true` | ✓ |
-| `allowUpscale` (`allowUpscale`) | `boolean` | Determines whether automatic scaling may scale the applet up. Default: false | `false` | ✓ |
-| `playButton` (`playButton`) | `boolean` | Determines whether a preview image and a play button should be rendered in place of the applet. Pushing the play button initializes the applet. Default: false | `false` | ✓ |
-| `scale` (`scale`) | `number` | Ratio by which the applet should be scaled (eg. 2 makes the applet 2 times bigger, including all texts and UI elements). Default: 1 | `1` | ✓ |
-| `showAnimationButton` (`showAnimationButton`) | `boolean` | Whether animation button should be visible | `false` | ✓ |
-| `showSuggestionButtons` (`showSuggestionButtons`) | `boolean` | Whether suggestion buttons (special points, solve) in Algebra View should be visible | `false` | ✓ |
-| `showStartTooltip` (`showStartTooltip`) | `boolean` | Whether "Welcome" tooltip should be shown | `false` | ✓ |
-| `rounding` (`rounding`) | `string \| undefined` | String composed of number of decimal places and flags — valid flags are "s" for significant digits and "r" for rational numbers. Hence "10" means 10 decimal places, "10s" stands for 10 significant digits. | - | ✓ |
-| `buttonShadows` (`buttonShadows`) | `boolean` | Whether buttons should have shadow | `false` | ✓ |
-| `buttonRounding` (`buttonRounding`) | `number` | Relative radius of button's rounded border. The border radius in pixels is buttonRounding * height /2, where height is the height of the button. Default: 0.2 | `0.2` | ✓ |
-| `buttonBorderColor` (`buttonBorderColor`) | `string \| undefined` | Border color of buttons on the graphics view. Default is black, if the button background is white, otherwise one shade darker than the background color | - | ✓ |
-| `editorBackgroundColor` (`editorBackgroundColor`) | `string \| undefined` | Background color of the evaluator app | - | ✓ |
-| `editorForegroundColor` (`editorForegroundColor`) | `string \| undefined` | Foreground (text) color of the equation editor (appname = "evaluator") | - | ✓ |
-| `textmode` (`textmode`) | `boolean` | Whether editor is in text mode or not (appname = "evaluator"). Default: false | `false` | ✓ |
-| `showKeyboardOnFocus` (`showKeyboardOnFocus`) | `boolean \| undefined` | Whether to show keyboard when input is focused. When set to true, keyboard is always shown, for false it never appears, for auto it's shown unless closed by user. Default: true in evaluator app, auto in other apps | - | ✓ |
-| `keyboardType` (`keyboardType`) | `"scientific" \| "normal" \| "notes" \| undefined` | Which keyboard is shown for equation editor (appname = "evaluator") | - | ✓ |
-| `transparentGraphics` (`transparentGraphics`) | `boolean` | Whether the Graphics View and Graphics View 2 should be transparent | `false` | ✓ |
-| `disabledJavaScript` (`disabledJavaScript`) | `boolean` | Whether running JavaScript from material files is disabled or not. | `false` | ✓ |
-| `detachedKeyboardParent` (`detachedKeyboardParent`) | `string \| undefined` | When set, the keyboard should be attached to the first element in DOM that fits the selector. | - | ✓ |
+**CSS properties:**
+- `--ww-text-color`: Text color of the widget (the note shown when printing without a loaded applet).
+- `--ww-font-family`: Font of the widget.
+- `--ww-link-color`: Color of the focus ring around the applet.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `importConstruction(files)`: Replaces the construction with the first of the given .ggb files (the "Import construction" action).
+- `importGgb(file)`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
+- `exportGgb()`: The current construction as a .ggb file, or null when there is none.
+- `exportPng()`: A PNG picture of the graphics view, or null while the applet is not loaded.
+- `exportSvg()`: An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.
+- `focus(options)`: Focuses the applet's iframe.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `importConstruction` | - | `files: File[]`
-| `importGgb` | - | `file: File`
-| `exportGgb` | - | -
-| `exportPng` | - | -
-| `exportSvg` | - | -
-| `focus` | - | `options: FocusOptions`
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| focus | Fired when the GeoGebra applet gains focus. |
-| ggb-load | Fired when the GeoGebra API is ready. The event detail contains the API instance. |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| applet | The iframe that holds the GeoGebra applet. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-| `content` | `text*` |
-| `importFormats` | `.ggb` |
-| `exportFormats` | `.ggb,image/png,image/svg+xml` |
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `label: Geogebra` · `importFormats: .ggb` · `exportFormats: .ggb, image/png, image/svg+xml` · `content: text*`
 
 ## `WebwriterGeogebraGeometry` (`<webwriter-geogebra-geometry>`)
-A GeoGebra Geometry widget.
 
-### Usage
+GeoGebra Geometry (type "geometry"): ruler-and-compass constructions with points, lines, circles, polygons and angles; use it for tasks such as constructing a perpendicular bisector. Load a construction with `src` or leave it out for a blank sheet.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/widgets/webwriter-geogebra-geometry.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/widgets/webwriter-geogebra-geometry.js"></script>
-<webwriter-geogebra-geometry></webwriter-geogebra-geometry>
+**Shared attributes:** `ggbstyles`, `type`, `width`, `height`, `src`, `bordercolor`, `borderradius`, `enablerightclick`, `enablelabeldrags`, `enableshiftdragzoom`, `showzoombuttons`, `errordialogsactive`, `showmenubar`, `showtoolbar`, `showtoolbarhelp`, `customtoolbar`, `showalgebrainput`, `showreseticon`, `language`, `country`, `appletid`, `allowstylebar`, `randomize`, `randomseed`, `usebrowserforjs`, `showlogging`, `capturingthreshold`, `enablefilefeatures`, `enableundoredo`, `perspective`, `enable3d`, `enablecas`, `algebrainputposition`, `preventfocus`, `scalecontainerclass`, `autoheight`, `allowupscale`, `playbutton`, `scale`, `showanimationbutton`, `showfullscreenbutton`, `showsuggestionbuttons`, `showstarttooltip`, `rounding`, `buttonshadows`, `buttonrounding`, `buttonbordercolor`, `editorbackgroundcolor`, `editorforegroundcolor`, `textmode`, `showkeyboardonfocus`, `keyboardtype`, `transparentgraphics`, `disabledjavascript`, `detachedkeyboardparent` (see Shared attributes).
+
+**Data block:** The edited or imported construction.
+
+<details>
+<summary>JSON Schema</summary>
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/geogebra@2/schemas/construction.schema.json",
+  "title": "GeoGebra construction",
+  "description": "The construction as edited in the applet or imported; the widget writes it, never write it by hand. It wins over the src attribute, which the widget then removes.",
+  "type": "object",
+  "properties": {
+    "src": {
+      "type": "string",
+      "pattern": "^data:[^,]*;base64,",
+      "description": "The .ggb file (a zip archive) as a base64 data URL: \"data:application/vnd.geogebra.file;base64,…\". A value that does not start with \"data:\" is ignored."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/geogebra
-```
+**Events:**
+- `focus`: Fired when the GeoGebra applet gains focus.
+- `ggb-load`: Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
 
-```html
-<link href="@webwriter/geogebra/widgets/webwriter-geogebra-geometry.css" rel="stylesheet">
-<script type="module" src="@webwriter/geogebra/widgets/webwriter-geogebra-geometry.js"></script>
-<webwriter-geogebra-geometry></webwriter-geogebra-geometry>
-```
+**CSS parts:**
+- `applet`: The iframe that holds the GeoGebra applet.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `type` (`type`) | `"classic" \| "geometry" \| "3d" \| "suite" \| "evaluator" \| "scientific" \| "notes"` | app name, default: "classic". "graphing" …​ GeoGebra Graphing Calculator "geometry" …​ GeoGebra Geometry "3d" …​ GeoGebra 3D Graphing Calculator "classic" …​ GeoGebra Classic "suite" …​ GeoGebra Calculator Suite "evaluator" …​ Equation Editor "scientific" …​Scientific Calculator "notes" …​ GeoGebra Notes | `"geometry"` | ✓ |
-| `showZoomButtons` (`showZoomButtons`) | `boolean` | States whether the zoom in / zoom out / home buttons should be shown in the Graphics View or not. Default: false | `true` | ✓ |
-| `showFullscreenButton` (`showFullscreenButton`) | `boolean` | Whether fullscreen button should be visible | `true` | ✓ |
-| `WebwriterGeogebraGeometry.options` | - | - | `geogebraOptions` | ✗ |
-| `WebwriterGeogebraGeometry.actions` | `object` | - | `{ importConstruction: { label: (widget: {msg: MsgFn}) => ({_: widget.msg("Import construction")}), input: {type: "file" as const, accept: ".ggb", multiple: false}, }, }` | ✗ |
-| `WebwriterGeogebraGeometry.convertFrom` | `object` | - | `{".ggb": "importGgb"}` | ✗ |
-| `WebwriterGeogebraGeometry.convertTo` | `object` | - | `{".ggb": "exportGgb", "image/png": "exportPng", "image/svg+xml": "exportSvg"}` | ✗ |
-| `msg` | `MsgFn` | - | - | ✗ |
-| `ggbStyles` (`ggbStyles`) | `string` | Custom CSS styles to apply to the GeoGebra applet. | - | ✗ |
-| `width` (`width`) | `number` | Applet width | `800` | ✓ |
-| `height` (`height`) | `number` | Applet height | `450` | ✓ |
-| `src` (`src`) | `string \| undefined` | Source of the GeoGebra file to load (base64-encoded string, material ID prefixed with "ggbid:", or file URL) | - | ✓ |
-| `borderColor` (`borderColor`) | `string` | Color of the border line drawn around the applet panel (as hex rgb string). Default: gray | `"gray"` | ✓ |
-| `borderRadius` (`borderRadius`) | `number` | Size of applet's border radius in pixels. | `1` | ✓ |
-| `enableRightClick` (`enableRightClick`) | `boolean` | States whether right clicks should be handled by the applet. Setting this parameter to "false" disables context menus, properties dialogs and right-click-zooming. Default: true. NB also enables/disables some keyboard shortcuts eg Delete and Ctrl + R (recompute all objects). Default: true | `true` | ✓ |
-| `enableLabelDrags` (`enableLabelDrags`) | `boolean` | States whether labels can be dragged. Default: true | `true` | ✓ |
-| `enableShiftDragZoom` (`enableShiftDragZoom`) | `boolean` | States whether the Graphics View(s) should be moveable using Shift mouse drag (or. Ctrl + mouse drag) or zoomable using Shift + mouse wheel (or Ctrl + mouse wheel). Setting this parameter to "false" disables moving and zooming of the drawing pad. Default: true | `true` | ✓ |
-| `errorDialogsActive` (`errorDialogsActive`) | `boolean` | States whether error dialogs will be shown if an invalid input is entered (using the Input Bar or JavaScript) Default: true | `true` | ✓ |
-| `showMenuBar` (`showMenuBar`) | `boolean` | States whether the menubar of GeoGebra should be shown in the applet. Default: false | `false` | ✓ |
-| `showToolBar` (`showToolBar`) | `boolean` | States whether the toolbar with the construction mode buttons should be shown in the applet. Default: false | `true` | ✓ |
-| `showToolBarHelp` (`showToolBarHelp`) | `boolean` | States whether the toolbar help text right to the toolbar buttons should be shown in the applet | `false` | ✓ |
-| `customToolBar` (`customToolBar`) | `string \| undefined` | Sets the toolbar according to a custom toolbar string where the int values are Toolbar Mode Values, `,` adds a separator within a menu, `\|` starts a new menu and `\|\|` adds a separator in the toolbar before starting a new menu. This will override the saved toolbar from the .ggb file / base64 string. Custom tools are numbered 100 001, 100 002, etc | - | ✓ |
-| `showAlgebraInput` (`showAlgebraInput`) | `boolean` | States whether the algebra input line (with input field, greek letters and command list) should be shown in the applet. Default: false | `true` | ✓ |
-| `showResetIcon` (`showResetIcon`) | `boolean` | States whether a small icon (GeoGebra ellipse) should be shown in the upper right corner of the applet. Clicking on this icon resets the applet (i.e. it reloads the file given in the filename parameter). Default: false | `false` | ✓ |
-| `language` (`language`) | `string \| undefined` | ISO language string. GeoGebra tries to set your local language automatically (if it is available among the supported languages, of course). The default language for unsupported languages is English. If you want to specify a certain language manually, please use this parameter. | - | ✓ |
-| `country` (`country`) | `string \| undefined` | ISO country string. This parameter only makes sense if you use it together with the language parameter. | - | ✓ |
-| `appletId` (`appletId`) | `string \| undefined` | This parameter allows you to specify the argument passed to the JavaScript function ggbOnInit(), which is called once the applet is fully initialised. This is useful when you have multiple applets on a page. | - | ✓ |
-| `allowStyleBar` (`allowStyleBar`) | `boolean` | Determines whether the Style Bar can be shown (or will be shown if just Graphics View 1 is showing). Default: false | `false` | ✓ |
-| `randomize` (`randomize`) | `boolean` | Determines whether random numbers should be randomized on file load. Useful when you want the app to reload in exactly the same state it was saved. Default: true | `true` | ✓ |
-| `randomSeed` (`randomSeed`) | `number \| undefined` | Specify seed for random numbers. Note that if you save a state of the app after user interacted with it and try to reload that state with the same randomSeed, you may get a different result. Use randomize for those use-cases. | - | ✓ |
-| `useBrowserForJs` (`useBrowserForJs`) | `boolean` | When true, GeoGebra: runs ggbOnInit from HTML, ignores ggbOnInit from file, and ignores JS update scripts of objects in file. When false, GeoGebra: ignores ggbOnInit from HTML (use appletOnLoad parameter of GGBApplet instead), runs ggbOnInit from file, and runs JS update scripts of objects in file. Default: false | `false` | ✓ |
-| `showLogging` (`showLogging`) | `boolean` | Determines whether logging is shown in the Browser's console. Default: false | `false` | ✓ |
-| `capturingThreshold` (`capturingThreshold`) | `number` | Determines the sensitivity of object selection. The default value of 3 is usually fine to select and drag objects both with the mouse and touch. Use larger values (e.g. 4 or 5) to make it easier to select and drag objects. Default: 3 | `3` | ✓ |
-| `enableFileFeatures` (`enableFileFeatures`) | `boolean` | Determines whether file saving, file loading, sign in and Options > Save settings are enabled. This argument is ignored when menubar is not showing. Default: true | `true` | ✓ |
-| `enableUndoRedo` (`enableUndoRedo`) | `boolean` | Determines whether Undo and Redo icons are shown. This argument is ignored when toolbar is not showing. Default: true | `true` | ✓ |
-| `perspective` (`perspective`) | `string \| undefined` | For values see SetPerspective_Command in the GeoGebra Manual. Just for a blank start ie shouldn't be used with material_id, filename or ggbBase64 parameters | - | ✓ |
-| `enable3d` (`enable3d`) | `boolean \| undefined` | Whether 3D should be enabled (for exam mode). | - | ✓ |
-| `enableCAS` (`enableCAS`) | `boolean \| undefined` | Whether CAS should be enabled (for exam mode). | - | ✓ |
-| `algebraInputPosition` (`algebraInputPosition`) | `"algebra" \| "top" \| "bottom" \| undefined` | Determines whether input bar should be shown in algebra, on top of the applet or under the applet. When left empty (default), the position depends on file. | - | ✓ |
-| `preventFocus` (`preventFocus`) | `boolean` | When set to true, this prevents the applet from getting focus automatically at the start. Default: false | `false` | ✓ |
-| `scaleContainerClass` (`scaleContainerClass`) | `string \| undefined` | Name of CSS class that is used as container; applet will scale to fit into the container. | - | ✓ |
-| `autoHeight` (`autoHeight`) | `boolean` | `true` to restrict the width of the applet and compute height automatically, add autoHeight: true. `false` if you want the applet to be restricted by both width and height of the container | `true` | ✓ |
-| `allowUpscale` (`allowUpscale`) | `boolean` | Determines whether automatic scaling may scale the applet up. Default: false | `false` | ✓ |
-| `playButton` (`playButton`) | `boolean` | Determines whether a preview image and a play button should be rendered in place of the applet. Pushing the play button initializes the applet. Default: false | `false` | ✓ |
-| `scale` (`scale`) | `number` | Ratio by which the applet should be scaled (eg. 2 makes the applet 2 times bigger, including all texts and UI elements). Default: 1 | `1` | ✓ |
-| `showAnimationButton` (`showAnimationButton`) | `boolean` | Whether animation button should be visible | `false` | ✓ |
-| `showSuggestionButtons` (`showSuggestionButtons`) | `boolean` | Whether suggestion buttons (special points, solve) in Algebra View should be visible | `false` | ✓ |
-| `showStartTooltip` (`showStartTooltip`) | `boolean` | Whether "Welcome" tooltip should be shown | `false` | ✓ |
-| `rounding` (`rounding`) | `string \| undefined` | String composed of number of decimal places and flags — valid flags are "s" for significant digits and "r" for rational numbers. Hence "10" means 10 decimal places, "10s" stands for 10 significant digits. | - | ✓ |
-| `buttonShadows` (`buttonShadows`) | `boolean` | Whether buttons should have shadow | `false` | ✓ |
-| `buttonRounding` (`buttonRounding`) | `number` | Relative radius of button's rounded border. The border radius in pixels is buttonRounding * height /2, where height is the height of the button. Default: 0.2 | `0.2` | ✓ |
-| `buttonBorderColor` (`buttonBorderColor`) | `string \| undefined` | Border color of buttons on the graphics view. Default is black, if the button background is white, otherwise one shade darker than the background color | - | ✓ |
-| `editorBackgroundColor` (`editorBackgroundColor`) | `string \| undefined` | Background color of the evaluator app | - | ✓ |
-| `editorForegroundColor` (`editorForegroundColor`) | `string \| undefined` | Foreground (text) color of the equation editor (appname = "evaluator") | - | ✓ |
-| `textmode` (`textmode`) | `boolean` | Whether editor is in text mode or not (appname = "evaluator"). Default: false | `false` | ✓ |
-| `showKeyboardOnFocus` (`showKeyboardOnFocus`) | `boolean \| undefined` | Whether to show keyboard when input is focused. When set to true, keyboard is always shown, for false it never appears, for auto it's shown unless closed by user. Default: true in evaluator app, auto in other apps | - | ✓ |
-| `keyboardType` (`keyboardType`) | `"scientific" \| "normal" \| "notes" \| undefined` | Which keyboard is shown for equation editor (appname = "evaluator") | - | ✓ |
-| `transparentGraphics` (`transparentGraphics`) | `boolean` | Whether the Graphics View and Graphics View 2 should be transparent | `false` | ✓ |
-| `disabledJavaScript` (`disabledJavaScript`) | `boolean` | Whether running JavaScript from material files is disabled or not. | `false` | ✓ |
-| `detachedKeyboardParent` (`detachedKeyboardParent`) | `string \| undefined` | When set, the keyboard should be attached to the first element in DOM that fits the selector. | - | ✓ |
+**CSS properties:**
+- `--ww-text-color`: Text color of the widget (the note shown when printing without a loaded applet).
+- `--ww-font-family`: Font of the widget.
+- `--ww-link-color`: Color of the focus ring around the applet.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `importConstruction(files)`: Replaces the construction with the first of the given .ggb files (the "Import construction" action).
+- `importGgb(file)`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
+- `exportGgb()`: The current construction as a .ggb file, or null when there is none.
+- `exportPng()`: A PNG picture of the graphics view, or null while the applet is not loaded.
+- `exportSvg()`: An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.
+- `focus(options)`: Focuses the applet's iframe.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `importConstruction` | - | `files: File[]`
-| `importGgb` | - | `file: File`
-| `exportGgb` | - | -
-| `exportPng` | - | -
-| `exportSvg` | - | -
-| `focus` | - | `options: FocusOptions`
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| focus | Fired when the GeoGebra applet gains focus. |
-| ggb-load | Fired when the GeoGebra API is ready. The event detail contains the API instance. |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| applet | The iframe that holds the GeoGebra applet. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-| `content` | `text*` |
-| `importFormats` | `.ggb` |
-| `exportFormats` | `.ggb,image/png,image/svg+xml` |
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `label: Geogebra Geometry` · `importFormats: .ggb` · `exportFormats: .ggb, image/png, image/svg+xml` · `content: text*`
 
 ## `WebwriterGeogebra3d` (`<webwriter-geogebra-3d>`)
-A GeoGebra 3D Graphing Calculator widget.
 
-### Usage
+GeoGebra 3D Graphing Calculator (type "3d"): plot surfaces, planes, solids and points in space and rotate the view; use it for spatial geometry and functions of two variables. Load a construction with `src` or leave it out for an empty 3D view.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/widgets/webwriter-geogebra-3d.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/widgets/webwriter-geogebra-3d.js"></script>
-<webwriter-geogebra-3d></webwriter-geogebra-3d>
+**Shared attributes:** `ggbstyles`, `type`, `width`, `height`, `src`, `bordercolor`, `borderradius`, `enablerightclick`, `enablelabeldrags`, `enableshiftdragzoom`, `showzoombuttons`, `errordialogsactive`, `showmenubar`, `showtoolbar`, `showtoolbarhelp`, `customtoolbar`, `showalgebrainput`, `showreseticon`, `language`, `country`, `appletid`, `allowstylebar`, `randomize`, `randomseed`, `usebrowserforjs`, `showlogging`, `capturingthreshold`, `enablefilefeatures`, `enableundoredo`, `perspective`, `enable3d`, `enablecas`, `algebrainputposition`, `preventfocus`, `scalecontainerclass`, `autoheight`, `allowupscale`, `playbutton`, `scale`, `showanimationbutton`, `showfullscreenbutton`, `showsuggestionbuttons`, `showstarttooltip`, `rounding`, `buttonshadows`, `buttonrounding`, `buttonbordercolor`, `editorbackgroundcolor`, `editorforegroundcolor`, `textmode`, `showkeyboardonfocus`, `keyboardtype`, `transparentgraphics`, `disabledjavascript`, `detachedkeyboardparent` (see Shared attributes).
+
+**Data block:** The edited or imported construction.
+
+<details>
+<summary>JSON Schema</summary>
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/geogebra@2/schemas/construction.schema.json",
+  "title": "GeoGebra construction",
+  "description": "The construction as edited in the applet or imported; the widget writes it, never write it by hand. It wins over the src attribute, which the widget then removes.",
+  "type": "object",
+  "properties": {
+    "src": {
+      "type": "string",
+      "pattern": "^data:[^,]*;base64,",
+      "description": "The .ggb file (a zip archive) as a base64 data URL: \"data:application/vnd.geogebra.file;base64,…\". A value that does not start with \"data:\" is ignored."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/geogebra
-```
+**Events:**
+- `focus`: Fired when the GeoGebra applet gains focus.
+- `ggb-load`: Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
 
-```html
-<link href="@webwriter/geogebra/widgets/webwriter-geogebra-3d.css" rel="stylesheet">
-<script type="module" src="@webwriter/geogebra/widgets/webwriter-geogebra-3d.js"></script>
-<webwriter-geogebra-3d></webwriter-geogebra-3d>
-```
+**CSS parts:**
+- `applet`: The iframe that holds the GeoGebra applet.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `type` (`type`) | `"classic" \| "geometry" \| "3d" \| "suite" \| "evaluator" \| "scientific" \| "notes"` | app name, default: "classic". "graphing" …​ GeoGebra Graphing Calculator "geometry" …​ GeoGebra Geometry "3d" …​ GeoGebra 3D Graphing Calculator "classic" …​ GeoGebra Classic "suite" …​ GeoGebra Calculator Suite "evaluator" …​ Equation Editor "scientific" …​Scientific Calculator "notes" …​ GeoGebra Notes | `"3d"` | ✓ |
-| `showZoomButtons` (`showZoomButtons`) | `boolean` | States whether the zoom in / zoom out / home buttons should be shown in the Graphics View or not. Default: false | `true` | ✓ |
-| `showFullscreenButton` (`showFullscreenButton`) | `boolean` | Whether fullscreen button should be visible | `true` | ✓ |
-| `WebwriterGeogebra3d.options` | - | - | `geogebraOptions` | ✗ |
-| `WebwriterGeogebra3d.actions` | `object` | - | `{ importConstruction: { label: (widget: {msg: MsgFn}) => ({_: widget.msg("Import construction")}), input: {type: "file" as const, accept: ".ggb", multiple: false}, }, }` | ✗ |
-| `WebwriterGeogebra3d.convertFrom` | `object` | - | `{".ggb": "importGgb"}` | ✗ |
-| `WebwriterGeogebra3d.convertTo` | `object` | - | `{".ggb": "exportGgb", "image/png": "exportPng", "image/svg+xml": "exportSvg"}` | ✗ |
-| `msg` | `MsgFn` | - | - | ✗ |
-| `ggbStyles` (`ggbStyles`) | `string` | Custom CSS styles to apply to the GeoGebra applet. | - | ✗ |
-| `width` (`width`) | `number` | Applet width | `800` | ✓ |
-| `height` (`height`) | `number` | Applet height | `450` | ✓ |
-| `src` (`src`) | `string \| undefined` | Source of the GeoGebra file to load (base64-encoded string, material ID prefixed with "ggbid:", or file URL) | - | ✓ |
-| `borderColor` (`borderColor`) | `string` | Color of the border line drawn around the applet panel (as hex rgb string). Default: gray | `"gray"` | ✓ |
-| `borderRadius` (`borderRadius`) | `number` | Size of applet's border radius in pixels. | `1` | ✓ |
-| `enableRightClick` (`enableRightClick`) | `boolean` | States whether right clicks should be handled by the applet. Setting this parameter to "false" disables context menus, properties dialogs and right-click-zooming. Default: true. NB also enables/disables some keyboard shortcuts eg Delete and Ctrl + R (recompute all objects). Default: true | `true` | ✓ |
-| `enableLabelDrags` (`enableLabelDrags`) | `boolean` | States whether labels can be dragged. Default: true | `true` | ✓ |
-| `enableShiftDragZoom` (`enableShiftDragZoom`) | `boolean` | States whether the Graphics View(s) should be moveable using Shift mouse drag (or. Ctrl + mouse drag) or zoomable using Shift + mouse wheel (or Ctrl + mouse wheel). Setting this parameter to "false" disables moving and zooming of the drawing pad. Default: true | `true` | ✓ |
-| `errorDialogsActive` (`errorDialogsActive`) | `boolean` | States whether error dialogs will be shown if an invalid input is entered (using the Input Bar or JavaScript) Default: true | `true` | ✓ |
-| `showMenuBar` (`showMenuBar`) | `boolean` | States whether the menubar of GeoGebra should be shown in the applet. Default: false | `false` | ✓ |
-| `showToolBar` (`showToolBar`) | `boolean` | States whether the toolbar with the construction mode buttons should be shown in the applet. Default: false | `true` | ✓ |
-| `showToolBarHelp` (`showToolBarHelp`) | `boolean` | States whether the toolbar help text right to the toolbar buttons should be shown in the applet | `false` | ✓ |
-| `customToolBar` (`customToolBar`) | `string \| undefined` | Sets the toolbar according to a custom toolbar string where the int values are Toolbar Mode Values, `,` adds a separator within a menu, `\|` starts a new menu and `\|\|` adds a separator in the toolbar before starting a new menu. This will override the saved toolbar from the .ggb file / base64 string. Custom tools are numbered 100 001, 100 002, etc | - | ✓ |
-| `showAlgebraInput` (`showAlgebraInput`) | `boolean` | States whether the algebra input line (with input field, greek letters and command list) should be shown in the applet. Default: false | `true` | ✓ |
-| `showResetIcon` (`showResetIcon`) | `boolean` | States whether a small icon (GeoGebra ellipse) should be shown in the upper right corner of the applet. Clicking on this icon resets the applet (i.e. it reloads the file given in the filename parameter). Default: false | `false` | ✓ |
-| `language` (`language`) | `string \| undefined` | ISO language string. GeoGebra tries to set your local language automatically (if it is available among the supported languages, of course). The default language for unsupported languages is English. If you want to specify a certain language manually, please use this parameter. | - | ✓ |
-| `country` (`country`) | `string \| undefined` | ISO country string. This parameter only makes sense if you use it together with the language parameter. | - | ✓ |
-| `appletId` (`appletId`) | `string \| undefined` | This parameter allows you to specify the argument passed to the JavaScript function ggbOnInit(), which is called once the applet is fully initialised. This is useful when you have multiple applets on a page. | - | ✓ |
-| `allowStyleBar` (`allowStyleBar`) | `boolean` | Determines whether the Style Bar can be shown (or will be shown if just Graphics View 1 is showing). Default: false | `false` | ✓ |
-| `randomize` (`randomize`) | `boolean` | Determines whether random numbers should be randomized on file load. Useful when you want the app to reload in exactly the same state it was saved. Default: true | `true` | ✓ |
-| `randomSeed` (`randomSeed`) | `number \| undefined` | Specify seed for random numbers. Note that if you save a state of the app after user interacted with it and try to reload that state with the same randomSeed, you may get a different result. Use randomize for those use-cases. | - | ✓ |
-| `useBrowserForJs` (`useBrowserForJs`) | `boolean` | When true, GeoGebra: runs ggbOnInit from HTML, ignores ggbOnInit from file, and ignores JS update scripts of objects in file. When false, GeoGebra: ignores ggbOnInit from HTML (use appletOnLoad parameter of GGBApplet instead), runs ggbOnInit from file, and runs JS update scripts of objects in file. Default: false | `false` | ✓ |
-| `showLogging` (`showLogging`) | `boolean` | Determines whether logging is shown in the Browser's console. Default: false | `false` | ✓ |
-| `capturingThreshold` (`capturingThreshold`) | `number` | Determines the sensitivity of object selection. The default value of 3 is usually fine to select and drag objects both with the mouse and touch. Use larger values (e.g. 4 or 5) to make it easier to select and drag objects. Default: 3 | `3` | ✓ |
-| `enableFileFeatures` (`enableFileFeatures`) | `boolean` | Determines whether file saving, file loading, sign in and Options > Save settings are enabled. This argument is ignored when menubar is not showing. Default: true | `true` | ✓ |
-| `enableUndoRedo` (`enableUndoRedo`) | `boolean` | Determines whether Undo and Redo icons are shown. This argument is ignored when toolbar is not showing. Default: true | `true` | ✓ |
-| `perspective` (`perspective`) | `string \| undefined` | For values see SetPerspective_Command in the GeoGebra Manual. Just for a blank start ie shouldn't be used with material_id, filename or ggbBase64 parameters | - | ✓ |
-| `enable3d` (`enable3d`) | `boolean \| undefined` | Whether 3D should be enabled (for exam mode). | - | ✓ |
-| `enableCAS` (`enableCAS`) | `boolean \| undefined` | Whether CAS should be enabled (for exam mode). | - | ✓ |
-| `algebraInputPosition` (`algebraInputPosition`) | `"algebra" \| "top" \| "bottom" \| undefined` | Determines whether input bar should be shown in algebra, on top of the applet or under the applet. When left empty (default), the position depends on file. | - | ✓ |
-| `preventFocus` (`preventFocus`) | `boolean` | When set to true, this prevents the applet from getting focus automatically at the start. Default: false | `false` | ✓ |
-| `scaleContainerClass` (`scaleContainerClass`) | `string \| undefined` | Name of CSS class that is used as container; applet will scale to fit into the container. | - | ✓ |
-| `autoHeight` (`autoHeight`) | `boolean` | `true` to restrict the width of the applet and compute height automatically, add autoHeight: true. `false` if you want the applet to be restricted by both width and height of the container | `true` | ✓ |
-| `allowUpscale` (`allowUpscale`) | `boolean` | Determines whether automatic scaling may scale the applet up. Default: false | `false` | ✓ |
-| `playButton` (`playButton`) | `boolean` | Determines whether a preview image and a play button should be rendered in place of the applet. Pushing the play button initializes the applet. Default: false | `false` | ✓ |
-| `scale` (`scale`) | `number` | Ratio by which the applet should be scaled (eg. 2 makes the applet 2 times bigger, including all texts and UI elements). Default: 1 | `1` | ✓ |
-| `showAnimationButton` (`showAnimationButton`) | `boolean` | Whether animation button should be visible | `false` | ✓ |
-| `showSuggestionButtons` (`showSuggestionButtons`) | `boolean` | Whether suggestion buttons (special points, solve) in Algebra View should be visible | `false` | ✓ |
-| `showStartTooltip` (`showStartTooltip`) | `boolean` | Whether "Welcome" tooltip should be shown | `false` | ✓ |
-| `rounding` (`rounding`) | `string \| undefined` | String composed of number of decimal places and flags — valid flags are "s" for significant digits and "r" for rational numbers. Hence "10" means 10 decimal places, "10s" stands for 10 significant digits. | - | ✓ |
-| `buttonShadows` (`buttonShadows`) | `boolean` | Whether buttons should have shadow | `false` | ✓ |
-| `buttonRounding` (`buttonRounding`) | `number` | Relative radius of button's rounded border. The border radius in pixels is buttonRounding * height /2, where height is the height of the button. Default: 0.2 | `0.2` | ✓ |
-| `buttonBorderColor` (`buttonBorderColor`) | `string \| undefined` | Border color of buttons on the graphics view. Default is black, if the button background is white, otherwise one shade darker than the background color | - | ✓ |
-| `editorBackgroundColor` (`editorBackgroundColor`) | `string \| undefined` | Background color of the evaluator app | - | ✓ |
-| `editorForegroundColor` (`editorForegroundColor`) | `string \| undefined` | Foreground (text) color of the equation editor (appname = "evaluator") | - | ✓ |
-| `textmode` (`textmode`) | `boolean` | Whether editor is in text mode or not (appname = "evaluator"). Default: false | `false` | ✓ |
-| `showKeyboardOnFocus` (`showKeyboardOnFocus`) | `boolean \| undefined` | Whether to show keyboard when input is focused. When set to true, keyboard is always shown, for false it never appears, for auto it's shown unless closed by user. Default: true in evaluator app, auto in other apps | - | ✓ |
-| `keyboardType` (`keyboardType`) | `"scientific" \| "normal" \| "notes" \| undefined` | Which keyboard is shown for equation editor (appname = "evaluator") | - | ✓ |
-| `transparentGraphics` (`transparentGraphics`) | `boolean` | Whether the Graphics View and Graphics View 2 should be transparent | `false` | ✓ |
-| `disabledJavaScript` (`disabledJavaScript`) | `boolean` | Whether running JavaScript from material files is disabled or not. | `false` | ✓ |
-| `detachedKeyboardParent` (`detachedKeyboardParent`) | `string \| undefined` | When set, the keyboard should be attached to the first element in DOM that fits the selector. | - | ✓ |
+**CSS properties:**
+- `--ww-text-color`: Text color of the widget (the note shown when printing without a loaded applet).
+- `--ww-font-family`: Font of the widget.
+- `--ww-link-color`: Color of the focus ring around the applet.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `importConstruction(files)`: Replaces the construction with the first of the given .ggb files (the "Import construction" action).
+- `importGgb(file)`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
+- `exportGgb()`: The current construction as a .ggb file, or null when there is none.
+- `exportPng()`: A PNG picture of the graphics view, or null while the applet is not loaded.
+- `exportSvg()`: An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.
+- `focus(options)`: Focuses the applet's iframe.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `importConstruction` | - | `files: File[]`
-| `importGgb` | - | `file: File`
-| `exportGgb` | - | -
-| `exportPng` | - | -
-| `exportSvg` | - | -
-| `focus` | - | `options: FocusOptions`
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| focus | Fired when the GeoGebra applet gains focus. |
-| ggb-load | Fired when the GeoGebra API is ready. The event detail contains the API instance. |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| applet | The iframe that holds the GeoGebra applet. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-| `content` | `text*` |
-| `importFormats` | `.ggb` |
-| `exportFormats` | `.ggb,image/png,image/svg+xml` |
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `label: Geogebra-3d` · `importFormats: .ggb` · `exportFormats: .ggb, image/png, image/svg+xml` · `content: text*`
 
 ## `WebwriterGeogebraNotes` (`<webwriter-geogebra-notes>`)
-A GeoGebra Notes widget.
 
-### Usage
+GeoGebra Notes (type "notes"): a whiteboard with pen, shapes, text and math input; use it for sketches, handwritten solutions and free notes. Load a saved board with `src` or leave it out for an empty board.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/widgets/webwriter-geogebra-notes.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/widgets/webwriter-geogebra-notes.js"></script>
-<webwriter-geogebra-notes></webwriter-geogebra-notes>
+**Shared attributes:** `ggbstyles`, `type`, `width`, `height`, `src`, `bordercolor`, `borderradius`, `enablerightclick`, `enablelabeldrags`, `enableshiftdragzoom`, `showzoombuttons`, `errordialogsactive`, `showmenubar`, `showtoolbar`, `showtoolbarhelp`, `customtoolbar`, `showalgebrainput`, `showreseticon`, `language`, `country`, `appletid`, `allowstylebar`, `randomize`, `randomseed`, `usebrowserforjs`, `showlogging`, `capturingthreshold`, `enablefilefeatures`, `enableundoredo`, `perspective`, `enable3d`, `enablecas`, `algebrainputposition`, `preventfocus`, `scalecontainerclass`, `autoheight`, `allowupscale`, `playbutton`, `scale`, `showanimationbutton`, `showfullscreenbutton`, `showsuggestionbuttons`, `showstarttooltip`, `rounding`, `buttonshadows`, `buttonrounding`, `buttonbordercolor`, `editorbackgroundcolor`, `editorforegroundcolor`, `textmode`, `showkeyboardonfocus`, `keyboardtype`, `transparentgraphics`, `disabledjavascript`, `detachedkeyboardparent` (see Shared attributes).
+
+**Data block:** The edited or imported construction.
+
+<details>
+<summary>JSON Schema</summary>
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/geogebra@2/schemas/construction.schema.json",
+  "title": "GeoGebra construction",
+  "description": "The construction as edited in the applet or imported; the widget writes it, never write it by hand. It wins over the src attribute, which the widget then removes.",
+  "type": "object",
+  "properties": {
+    "src": {
+      "type": "string",
+      "pattern": "^data:[^,]*;base64,",
+      "description": "The .ggb file (a zip archive) as a base64 data URL: \"data:application/vnd.geogebra.file;base64,…\". A value that does not start with \"data:\" is ignored."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/geogebra
-```
+**Events:**
+- `focus`: Fired when the GeoGebra applet gains focus.
+- `ggb-load`: Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
 
-```html
-<link href="@webwriter/geogebra/widgets/webwriter-geogebra-notes.css" rel="stylesheet">
-<script type="module" src="@webwriter/geogebra/widgets/webwriter-geogebra-notes.js"></script>
-<webwriter-geogebra-notes></webwriter-geogebra-notes>
-```
+**CSS parts:**
+- `applet`: The iframe that holds the GeoGebra applet.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `type` (`type`) | `"classic" \| "geometry" \| "3d" \| "suite" \| "evaluator" \| "scientific" \| "notes"` | app name, default: "classic". "graphing" …​ GeoGebra Graphing Calculator "geometry" …​ GeoGebra Geometry "3d" …​ GeoGebra 3D Graphing Calculator "classic" …​ GeoGebra Classic "suite" …​ GeoGebra Calculator Suite "evaluator" …​ Equation Editor "scientific" …​Scientific Calculator "notes" …​ GeoGebra Notes | `"notes"` | ✓ |
-| `showZoomButtons` (`showZoomButtons`) | `boolean` | States whether the zoom in / zoom out / home buttons should be shown in the Graphics View or not. Default: false | `true` | ✓ |
-| `showFullscreenButton` (`showFullscreenButton`) | `boolean` | Whether fullscreen button should be visible | `true` | ✓ |
-| `WebwriterGeogebraNotes.options` | - | - | `geogebraOptions` | ✗ |
-| `WebwriterGeogebraNotes.actions` | `object` | - | `{ importConstruction: { label: (widget: {msg: MsgFn}) => ({_: widget.msg("Import construction")}), input: {type: "file" as const, accept: ".ggb", multiple: false}, }, }` | ✗ |
-| `WebwriterGeogebraNotes.convertFrom` | `object` | - | `{".ggb": "importGgb"}` | ✗ |
-| `WebwriterGeogebraNotes.convertTo` | `object` | - | `{".ggb": "exportGgb", "image/png": "exportPng", "image/svg+xml": "exportSvg"}` | ✗ |
-| `msg` | `MsgFn` | - | - | ✗ |
-| `ggbStyles` (`ggbStyles`) | `string` | Custom CSS styles to apply to the GeoGebra applet. | - | ✗ |
-| `width` (`width`) | `number` | Applet width | `800` | ✓ |
-| `height` (`height`) | `number` | Applet height | `450` | ✓ |
-| `src` (`src`) | `string \| undefined` | Source of the GeoGebra file to load (base64-encoded string, material ID prefixed with "ggbid:", or file URL) | - | ✓ |
-| `borderColor` (`borderColor`) | `string` | Color of the border line drawn around the applet panel (as hex rgb string). Default: gray | `"gray"` | ✓ |
-| `borderRadius` (`borderRadius`) | `number` | Size of applet's border radius in pixels. | `1` | ✓ |
-| `enableRightClick` (`enableRightClick`) | `boolean` | States whether right clicks should be handled by the applet. Setting this parameter to "false" disables context menus, properties dialogs and right-click-zooming. Default: true. NB also enables/disables some keyboard shortcuts eg Delete and Ctrl + R (recompute all objects). Default: true | `true` | ✓ |
-| `enableLabelDrags` (`enableLabelDrags`) | `boolean` | States whether labels can be dragged. Default: true | `true` | ✓ |
-| `enableShiftDragZoom` (`enableShiftDragZoom`) | `boolean` | States whether the Graphics View(s) should be moveable using Shift mouse drag (or. Ctrl + mouse drag) or zoomable using Shift + mouse wheel (or Ctrl + mouse wheel). Setting this parameter to "false" disables moving and zooming of the drawing pad. Default: true | `true` | ✓ |
-| `errorDialogsActive` (`errorDialogsActive`) | `boolean` | States whether error dialogs will be shown if an invalid input is entered (using the Input Bar or JavaScript) Default: true | `true` | ✓ |
-| `showMenuBar` (`showMenuBar`) | `boolean` | States whether the menubar of GeoGebra should be shown in the applet. Default: false | `false` | ✓ |
-| `showToolBar` (`showToolBar`) | `boolean` | States whether the toolbar with the construction mode buttons should be shown in the applet. Default: false | `true` | ✓ |
-| `showToolBarHelp` (`showToolBarHelp`) | `boolean` | States whether the toolbar help text right to the toolbar buttons should be shown in the applet | `false` | ✓ |
-| `customToolBar` (`customToolBar`) | `string \| undefined` | Sets the toolbar according to a custom toolbar string where the int values are Toolbar Mode Values, `,` adds a separator within a menu, `\|` starts a new menu and `\|\|` adds a separator in the toolbar before starting a new menu. This will override the saved toolbar from the .ggb file / base64 string. Custom tools are numbered 100 001, 100 002, etc | - | ✓ |
-| `showAlgebraInput` (`showAlgebraInput`) | `boolean` | States whether the algebra input line (with input field, greek letters and command list) should be shown in the applet. Default: false | `true` | ✓ |
-| `showResetIcon` (`showResetIcon`) | `boolean` | States whether a small icon (GeoGebra ellipse) should be shown in the upper right corner of the applet. Clicking on this icon resets the applet (i.e. it reloads the file given in the filename parameter). Default: false | `false` | ✓ |
-| `language` (`language`) | `string \| undefined` | ISO language string. GeoGebra tries to set your local language automatically (if it is available among the supported languages, of course). The default language for unsupported languages is English. If you want to specify a certain language manually, please use this parameter. | - | ✓ |
-| `country` (`country`) | `string \| undefined` | ISO country string. This parameter only makes sense if you use it together with the language parameter. | - | ✓ |
-| `appletId` (`appletId`) | `string \| undefined` | This parameter allows you to specify the argument passed to the JavaScript function ggbOnInit(), which is called once the applet is fully initialised. This is useful when you have multiple applets on a page. | - | ✓ |
-| `allowStyleBar` (`allowStyleBar`) | `boolean` | Determines whether the Style Bar can be shown (or will be shown if just Graphics View 1 is showing). Default: false | `false` | ✓ |
-| `randomize` (`randomize`) | `boolean` | Determines whether random numbers should be randomized on file load. Useful when you want the app to reload in exactly the same state it was saved. Default: true | `true` | ✓ |
-| `randomSeed` (`randomSeed`) | `number \| undefined` | Specify seed for random numbers. Note that if you save a state of the app after user interacted with it and try to reload that state with the same randomSeed, you may get a different result. Use randomize for those use-cases. | - | ✓ |
-| `useBrowserForJs` (`useBrowserForJs`) | `boolean` | When true, GeoGebra: runs ggbOnInit from HTML, ignores ggbOnInit from file, and ignores JS update scripts of objects in file. When false, GeoGebra: ignores ggbOnInit from HTML (use appletOnLoad parameter of GGBApplet instead), runs ggbOnInit from file, and runs JS update scripts of objects in file. Default: false | `false` | ✓ |
-| `showLogging` (`showLogging`) | `boolean` | Determines whether logging is shown in the Browser's console. Default: false | `false` | ✓ |
-| `capturingThreshold` (`capturingThreshold`) | `number` | Determines the sensitivity of object selection. The default value of 3 is usually fine to select and drag objects both with the mouse and touch. Use larger values (e.g. 4 or 5) to make it easier to select and drag objects. Default: 3 | `3` | ✓ |
-| `enableFileFeatures` (`enableFileFeatures`) | `boolean` | Determines whether file saving, file loading, sign in and Options > Save settings are enabled. This argument is ignored when menubar is not showing. Default: true | `true` | ✓ |
-| `enableUndoRedo` (`enableUndoRedo`) | `boolean` | Determines whether Undo and Redo icons are shown. This argument is ignored when toolbar is not showing. Default: true | `true` | ✓ |
-| `perspective` (`perspective`) | `string \| undefined` | For values see SetPerspective_Command in the GeoGebra Manual. Just for a blank start ie shouldn't be used with material_id, filename or ggbBase64 parameters | - | ✓ |
-| `enable3d` (`enable3d`) | `boolean \| undefined` | Whether 3D should be enabled (for exam mode). | - | ✓ |
-| `enableCAS` (`enableCAS`) | `boolean \| undefined` | Whether CAS should be enabled (for exam mode). | - | ✓ |
-| `algebraInputPosition` (`algebraInputPosition`) | `"algebra" \| "top" \| "bottom" \| undefined` | Determines whether input bar should be shown in algebra, on top of the applet or under the applet. When left empty (default), the position depends on file. | - | ✓ |
-| `preventFocus` (`preventFocus`) | `boolean` | When set to true, this prevents the applet from getting focus automatically at the start. Default: false | `false` | ✓ |
-| `scaleContainerClass` (`scaleContainerClass`) | `string \| undefined` | Name of CSS class that is used as container; applet will scale to fit into the container. | - | ✓ |
-| `autoHeight` (`autoHeight`) | `boolean` | `true` to restrict the width of the applet and compute height automatically, add autoHeight: true. `false` if you want the applet to be restricted by both width and height of the container | `true` | ✓ |
-| `allowUpscale` (`allowUpscale`) | `boolean` | Determines whether automatic scaling may scale the applet up. Default: false | `false` | ✓ |
-| `playButton` (`playButton`) | `boolean` | Determines whether a preview image and a play button should be rendered in place of the applet. Pushing the play button initializes the applet. Default: false | `false` | ✓ |
-| `scale` (`scale`) | `number` | Ratio by which the applet should be scaled (eg. 2 makes the applet 2 times bigger, including all texts and UI elements). Default: 1 | `1` | ✓ |
-| `showAnimationButton` (`showAnimationButton`) | `boolean` | Whether animation button should be visible | `false` | ✓ |
-| `showSuggestionButtons` (`showSuggestionButtons`) | `boolean` | Whether suggestion buttons (special points, solve) in Algebra View should be visible | `false` | ✓ |
-| `showStartTooltip` (`showStartTooltip`) | `boolean` | Whether "Welcome" tooltip should be shown | `false` | ✓ |
-| `rounding` (`rounding`) | `string \| undefined` | String composed of number of decimal places and flags — valid flags are "s" for significant digits and "r" for rational numbers. Hence "10" means 10 decimal places, "10s" stands for 10 significant digits. | - | ✓ |
-| `buttonShadows` (`buttonShadows`) | `boolean` | Whether buttons should have shadow | `false` | ✓ |
-| `buttonRounding` (`buttonRounding`) | `number` | Relative radius of button's rounded border. The border radius in pixels is buttonRounding * height /2, where height is the height of the button. Default: 0.2 | `0.2` | ✓ |
-| `buttonBorderColor` (`buttonBorderColor`) | `string \| undefined` | Border color of buttons on the graphics view. Default is black, if the button background is white, otherwise one shade darker than the background color | - | ✓ |
-| `editorBackgroundColor` (`editorBackgroundColor`) | `string \| undefined` | Background color of the evaluator app | - | ✓ |
-| `editorForegroundColor` (`editorForegroundColor`) | `string \| undefined` | Foreground (text) color of the equation editor (appname = "evaluator") | - | ✓ |
-| `textmode` (`textmode`) | `boolean` | Whether editor is in text mode or not (appname = "evaluator"). Default: false | `false` | ✓ |
-| `showKeyboardOnFocus` (`showKeyboardOnFocus`) | `boolean \| undefined` | Whether to show keyboard when input is focused. When set to true, keyboard is always shown, for false it never appears, for auto it's shown unless closed by user. Default: true in evaluator app, auto in other apps | - | ✓ |
-| `keyboardType` (`keyboardType`) | `"scientific" \| "normal" \| "notes" \| undefined` | Which keyboard is shown for equation editor (appname = "evaluator") | - | ✓ |
-| `transparentGraphics` (`transparentGraphics`) | `boolean` | Whether the Graphics View and Graphics View 2 should be transparent | `false` | ✓ |
-| `disabledJavaScript` (`disabledJavaScript`) | `boolean` | Whether running JavaScript from material files is disabled or not. | `false` | ✓ |
-| `detachedKeyboardParent` (`detachedKeyboardParent`) | `string \| undefined` | When set, the keyboard should be attached to the first element in DOM that fits the selector. | - | ✓ |
+**CSS properties:**
+- `--ww-text-color`: Text color of the widget (the note shown when printing without a loaded applet).
+- `--ww-font-family`: Font of the widget.
+- `--ww-link-color`: Color of the focus ring around the applet.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `importConstruction(files)`: Replaces the construction with the first of the given .ggb files (the "Import construction" action).
+- `importGgb(file)`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
+- `exportGgb()`: The current construction as a .ggb file, or null when there is none.
+- `exportPng()`: A PNG picture of the graphics view, or null while the applet is not loaded.
+- `exportSvg()`: An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.
+- `focus(options)`: Focuses the applet's iframe.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `importConstruction` | - | `files: File[]`
-| `importGgb` | - | `file: File`
-| `exportGgb` | - | -
-| `exportPng` | - | -
-| `exportSvg` | - | -
-| `focus` | - | `options: FocusOptions`
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| focus | Fired when the GeoGebra applet gains focus. |
-| ggb-load | Fired when the GeoGebra API is ready. The event detail contains the API instance. |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| applet | The iframe that holds the GeoGebra applet. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-| `content` | `text*` |
-| `importFormats` | `.ggb` |
-| `exportFormats` | `.ggb,image/png,image/svg+xml` |
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `label: Geogebra Notes` · `importFormats: .ggb` · `exportFormats: .ggb, image/png, image/svg+xml` · `content: text*`
 
 ## `WebwriterGeogebraScientific` (`<webwriter-geogebra-scientific>`)
-A GeoGebra Scientific Calculator widget.
 
-### Usage
+GeoGebra Scientific Calculator (type "scientific"): a calculator for fractions, powers, roots, trigonometry and logarithms; use it when learners need a calculator but no graphs or constructions. It is normally used without `src`.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/widgets/webwriter-geogebra-scientific.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/widgets/webwriter-geogebra-scientific.js"></script>
-<webwriter-geogebra-scientific></webwriter-geogebra-scientific>
+**Shared attributes:** `ggbstyles`, `type`, `width`, `height`, `src`, `bordercolor`, `borderradius`, `enablerightclick`, `enablelabeldrags`, `enableshiftdragzoom`, `showzoombuttons`, `errordialogsactive`, `showmenubar`, `showtoolbar`, `showtoolbarhelp`, `customtoolbar`, `showalgebrainput`, `showreseticon`, `language`, `country`, `appletid`, `allowstylebar`, `randomize`, `randomseed`, `usebrowserforjs`, `showlogging`, `capturingthreshold`, `enablefilefeatures`, `enableundoredo`, `perspective`, `enable3d`, `enablecas`, `algebrainputposition`, `preventfocus`, `scalecontainerclass`, `autoheight`, `allowupscale`, `playbutton`, `scale`, `showanimationbutton`, `showfullscreenbutton`, `showsuggestionbuttons`, `showstarttooltip`, `rounding`, `buttonshadows`, `buttonrounding`, `buttonbordercolor`, `editorbackgroundcolor`, `editorforegroundcolor`, `textmode`, `showkeyboardonfocus`, `keyboardtype`, `transparentgraphics`, `disabledjavascript`, `detachedkeyboardparent` (see Shared attributes).
+
+**Data block:** The edited or imported construction.
+
+<details>
+<summary>JSON Schema</summary>
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/geogebra@2/schemas/construction.schema.json",
+  "title": "GeoGebra construction",
+  "description": "The construction as edited in the applet or imported; the widget writes it, never write it by hand. It wins over the src attribute, which the widget then removes.",
+  "type": "object",
+  "properties": {
+    "src": {
+      "type": "string",
+      "pattern": "^data:[^,]*;base64,",
+      "description": "The .ggb file (a zip archive) as a base64 data URL: \"data:application/vnd.geogebra.file;base64,…\". A value that does not start with \"data:\" is ignored."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/geogebra
-```
+**Events:**
+- `focus`: Fired when the GeoGebra applet gains focus.
+- `ggb-load`: Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
 
-```html
-<link href="@webwriter/geogebra/widgets/webwriter-geogebra-scientific.css" rel="stylesheet">
-<script type="module" src="@webwriter/geogebra/widgets/webwriter-geogebra-scientific.js"></script>
-<webwriter-geogebra-scientific></webwriter-geogebra-scientific>
-```
+**CSS parts:**
+- `applet`: The iframe that holds the GeoGebra applet.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `type` (`type`) | `"classic" \| "geometry" \| "3d" \| "suite" \| "evaluator" \| "scientific" \| "notes"` | app name, default: "classic". "graphing" …​ GeoGebra Graphing Calculator "geometry" …​ GeoGebra Geometry "3d" …​ GeoGebra 3D Graphing Calculator "classic" …​ GeoGebra Classic "suite" …​ GeoGebra Calculator Suite "evaluator" …​ Equation Editor "scientific" …​Scientific Calculator "notes" …​ GeoGebra Notes | `"scientific"` | ✓ |
-| `showZoomButtons` (`showZoomButtons`) | `boolean` | States whether the zoom in / zoom out / home buttons should be shown in the Graphics View or not. Default: false | `true` | ✓ |
-| `showFullscreenButton` (`showFullscreenButton`) | `boolean` | Whether fullscreen button should be visible | `true` | ✓ |
-| `WebwriterGeogebraScientific.options` | - | - | `geogebraOptions` | ✗ |
-| `WebwriterGeogebraScientific.actions` | `object` | - | `{ importConstruction: { label: (widget: {msg: MsgFn}) => ({_: widget.msg("Import construction")}), input: {type: "file" as const, accept: ".ggb", multiple: false}, }, }` | ✗ |
-| `WebwriterGeogebraScientific.convertFrom` | `object` | - | `{".ggb": "importGgb"}` | ✗ |
-| `WebwriterGeogebraScientific.convertTo` | `object` | - | `{".ggb": "exportGgb", "image/png": "exportPng", "image/svg+xml": "exportSvg"}` | ✗ |
-| `msg` | `MsgFn` | - | - | ✗ |
-| `ggbStyles` (`ggbStyles`) | `string` | Custom CSS styles to apply to the GeoGebra applet. | - | ✗ |
-| `width` (`width`) | `number` | Applet width | `800` | ✓ |
-| `height` (`height`) | `number` | Applet height | `450` | ✓ |
-| `src` (`src`) | `string \| undefined` | Source of the GeoGebra file to load (base64-encoded string, material ID prefixed with "ggbid:", or file URL) | - | ✓ |
-| `borderColor` (`borderColor`) | `string` | Color of the border line drawn around the applet panel (as hex rgb string). Default: gray | `"gray"` | ✓ |
-| `borderRadius` (`borderRadius`) | `number` | Size of applet's border radius in pixels. | `1` | ✓ |
-| `enableRightClick` (`enableRightClick`) | `boolean` | States whether right clicks should be handled by the applet. Setting this parameter to "false" disables context menus, properties dialogs and right-click-zooming. Default: true. NB also enables/disables some keyboard shortcuts eg Delete and Ctrl + R (recompute all objects). Default: true | `true` | ✓ |
-| `enableLabelDrags` (`enableLabelDrags`) | `boolean` | States whether labels can be dragged. Default: true | `true` | ✓ |
-| `enableShiftDragZoom` (`enableShiftDragZoom`) | `boolean` | States whether the Graphics View(s) should be moveable using Shift mouse drag (or. Ctrl + mouse drag) or zoomable using Shift + mouse wheel (or Ctrl + mouse wheel). Setting this parameter to "false" disables moving and zooming of the drawing pad. Default: true | `true` | ✓ |
-| `errorDialogsActive` (`errorDialogsActive`) | `boolean` | States whether error dialogs will be shown if an invalid input is entered (using the Input Bar or JavaScript) Default: true | `true` | ✓ |
-| `showMenuBar` (`showMenuBar`) | `boolean` | States whether the menubar of GeoGebra should be shown in the applet. Default: false | `false` | ✓ |
-| `showToolBar` (`showToolBar`) | `boolean` | States whether the toolbar with the construction mode buttons should be shown in the applet. Default: false | `true` | ✓ |
-| `showToolBarHelp` (`showToolBarHelp`) | `boolean` | States whether the toolbar help text right to the toolbar buttons should be shown in the applet | `false` | ✓ |
-| `customToolBar` (`customToolBar`) | `string \| undefined` | Sets the toolbar according to a custom toolbar string where the int values are Toolbar Mode Values, `,` adds a separator within a menu, `\|` starts a new menu and `\|\|` adds a separator in the toolbar before starting a new menu. This will override the saved toolbar from the .ggb file / base64 string. Custom tools are numbered 100 001, 100 002, etc | - | ✓ |
-| `showAlgebraInput` (`showAlgebraInput`) | `boolean` | States whether the algebra input line (with input field, greek letters and command list) should be shown in the applet. Default: false | `true` | ✓ |
-| `showResetIcon` (`showResetIcon`) | `boolean` | States whether a small icon (GeoGebra ellipse) should be shown in the upper right corner of the applet. Clicking on this icon resets the applet (i.e. it reloads the file given in the filename parameter). Default: false | `false` | ✓ |
-| `language` (`language`) | `string \| undefined` | ISO language string. GeoGebra tries to set your local language automatically (if it is available among the supported languages, of course). The default language for unsupported languages is English. If you want to specify a certain language manually, please use this parameter. | - | ✓ |
-| `country` (`country`) | `string \| undefined` | ISO country string. This parameter only makes sense if you use it together with the language parameter. | - | ✓ |
-| `appletId` (`appletId`) | `string \| undefined` | This parameter allows you to specify the argument passed to the JavaScript function ggbOnInit(), which is called once the applet is fully initialised. This is useful when you have multiple applets on a page. | - | ✓ |
-| `allowStyleBar` (`allowStyleBar`) | `boolean` | Determines whether the Style Bar can be shown (or will be shown if just Graphics View 1 is showing). Default: false | `false` | ✓ |
-| `randomize` (`randomize`) | `boolean` | Determines whether random numbers should be randomized on file load. Useful when you want the app to reload in exactly the same state it was saved. Default: true | `true` | ✓ |
-| `randomSeed` (`randomSeed`) | `number \| undefined` | Specify seed for random numbers. Note that if you save a state of the app after user interacted with it and try to reload that state with the same randomSeed, you may get a different result. Use randomize for those use-cases. | - | ✓ |
-| `useBrowserForJs` (`useBrowserForJs`) | `boolean` | When true, GeoGebra: runs ggbOnInit from HTML, ignores ggbOnInit from file, and ignores JS update scripts of objects in file. When false, GeoGebra: ignores ggbOnInit from HTML (use appletOnLoad parameter of GGBApplet instead), runs ggbOnInit from file, and runs JS update scripts of objects in file. Default: false | `false` | ✓ |
-| `showLogging` (`showLogging`) | `boolean` | Determines whether logging is shown in the Browser's console. Default: false | `false` | ✓ |
-| `capturingThreshold` (`capturingThreshold`) | `number` | Determines the sensitivity of object selection. The default value of 3 is usually fine to select and drag objects both with the mouse and touch. Use larger values (e.g. 4 or 5) to make it easier to select and drag objects. Default: 3 | `3` | ✓ |
-| `enableFileFeatures` (`enableFileFeatures`) | `boolean` | Determines whether file saving, file loading, sign in and Options > Save settings are enabled. This argument is ignored when menubar is not showing. Default: true | `true` | ✓ |
-| `enableUndoRedo` (`enableUndoRedo`) | `boolean` | Determines whether Undo and Redo icons are shown. This argument is ignored when toolbar is not showing. Default: true | `true` | ✓ |
-| `perspective` (`perspective`) | `string \| undefined` | For values see SetPerspective_Command in the GeoGebra Manual. Just for a blank start ie shouldn't be used with material_id, filename or ggbBase64 parameters | - | ✓ |
-| `enable3d` (`enable3d`) | `boolean \| undefined` | Whether 3D should be enabled (for exam mode). | - | ✓ |
-| `enableCAS` (`enableCAS`) | `boolean \| undefined` | Whether CAS should be enabled (for exam mode). | - | ✓ |
-| `algebraInputPosition` (`algebraInputPosition`) | `"algebra" \| "top" \| "bottom" \| undefined` | Determines whether input bar should be shown in algebra, on top of the applet or under the applet. When left empty (default), the position depends on file. | - | ✓ |
-| `preventFocus` (`preventFocus`) | `boolean` | When set to true, this prevents the applet from getting focus automatically at the start. Default: false | `false` | ✓ |
-| `scaleContainerClass` (`scaleContainerClass`) | `string \| undefined` | Name of CSS class that is used as container; applet will scale to fit into the container. | - | ✓ |
-| `autoHeight` (`autoHeight`) | `boolean` | `true` to restrict the width of the applet and compute height automatically, add autoHeight: true. `false` if you want the applet to be restricted by both width and height of the container | `true` | ✓ |
-| `allowUpscale` (`allowUpscale`) | `boolean` | Determines whether automatic scaling may scale the applet up. Default: false | `false` | ✓ |
-| `playButton` (`playButton`) | `boolean` | Determines whether a preview image and a play button should be rendered in place of the applet. Pushing the play button initializes the applet. Default: false | `false` | ✓ |
-| `scale` (`scale`) | `number` | Ratio by which the applet should be scaled (eg. 2 makes the applet 2 times bigger, including all texts and UI elements). Default: 1 | `1` | ✓ |
-| `showAnimationButton` (`showAnimationButton`) | `boolean` | Whether animation button should be visible | `false` | ✓ |
-| `showSuggestionButtons` (`showSuggestionButtons`) | `boolean` | Whether suggestion buttons (special points, solve) in Algebra View should be visible | `false` | ✓ |
-| `showStartTooltip` (`showStartTooltip`) | `boolean` | Whether "Welcome" tooltip should be shown | `false` | ✓ |
-| `rounding` (`rounding`) | `string \| undefined` | String composed of number of decimal places and flags — valid flags are "s" for significant digits and "r" for rational numbers. Hence "10" means 10 decimal places, "10s" stands for 10 significant digits. | - | ✓ |
-| `buttonShadows` (`buttonShadows`) | `boolean` | Whether buttons should have shadow | `false` | ✓ |
-| `buttonRounding` (`buttonRounding`) | `number` | Relative radius of button's rounded border. The border radius in pixels is buttonRounding * height /2, where height is the height of the button. Default: 0.2 | `0.2` | ✓ |
-| `buttonBorderColor` (`buttonBorderColor`) | `string \| undefined` | Border color of buttons on the graphics view. Default is black, if the button background is white, otherwise one shade darker than the background color | - | ✓ |
-| `editorBackgroundColor` (`editorBackgroundColor`) | `string \| undefined` | Background color of the evaluator app | - | ✓ |
-| `editorForegroundColor` (`editorForegroundColor`) | `string \| undefined` | Foreground (text) color of the equation editor (appname = "evaluator") | - | ✓ |
-| `textmode` (`textmode`) | `boolean` | Whether editor is in text mode or not (appname = "evaluator"). Default: false | `false` | ✓ |
-| `showKeyboardOnFocus` (`showKeyboardOnFocus`) | `boolean \| undefined` | Whether to show keyboard when input is focused. When set to true, keyboard is always shown, for false it never appears, for auto it's shown unless closed by user. Default: true in evaluator app, auto in other apps | - | ✓ |
-| `keyboardType` (`keyboardType`) | `"scientific" \| "normal" \| "notes" \| undefined` | Which keyboard is shown for equation editor (appname = "evaluator") | - | ✓ |
-| `transparentGraphics` (`transparentGraphics`) | `boolean` | Whether the Graphics View and Graphics View 2 should be transparent | `false` | ✓ |
-| `disabledJavaScript` (`disabledJavaScript`) | `boolean` | Whether running JavaScript from material files is disabled or not. | `false` | ✓ |
-| `detachedKeyboardParent` (`detachedKeyboardParent`) | `string \| undefined` | When set, the keyboard should be attached to the first element in DOM that fits the selector. | - | ✓ |
+**CSS properties:**
+- `--ww-text-color`: Text color of the widget (the note shown when printing without a loaded applet).
+- `--ww-font-family`: Font of the widget.
+- `--ww-link-color`: Color of the focus ring around the applet.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `importConstruction(files)`: Replaces the construction with the first of the given .ggb files (the "Import construction" action).
+- `importGgb(file)`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
+- `exportGgb()`: The current construction as a .ggb file, or null when there is none.
+- `exportPng()`: A PNG picture of the graphics view, or null while the applet is not loaded.
+- `exportSvg()`: An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.
+- `focus(options)`: Focuses the applet's iframe.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `importConstruction` | - | `files: File[]`
-| `importGgb` | - | `file: File`
-| `exportGgb` | - | -
-| `exportPng` | - | -
-| `exportSvg` | - | -
-| `focus` | - | `options: FocusOptions`
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| focus | Fired when the GeoGebra applet gains focus. |
-| ggb-load | Fired when the GeoGebra API is ready. The event detail contains the API instance. |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| applet | The iframe that holds the GeoGebra applet. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-| `content` | `text*` |
-| `importFormats` | `.ggb` |
-| `exportFormats` | `.ggb,image/png,image/svg+xml` |
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `label: Geogebra Scientific` · `importFormats: .ggb` · `exportFormats: .ggb, image/png, image/svg+xml` · `content: text*`
 
 ## `WebwriterGeogebraClassic` (`<webwriter-geogebra-classic>`)
-A GeoGebra Classic widget.
 
-### Usage
+GeoGebra Classic (type "classic"): the full app with algebra, graphics, spreadsheet and CAS views; use it to pick the views of a blank app (`perspective`), for graphs with an algebra view, or for a material whose app you do not know. Load a construction with `src` or leave it out for a blank app.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/widgets/webwriter-geogebra-classic.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/widgets/webwriter-geogebra-classic.js"></script>
-<webwriter-geogebra-classic></webwriter-geogebra-classic>
+**Shared attributes:** `ggbstyles`, `type`, `width`, `height`, `src`, `bordercolor`, `borderradius`, `enablerightclick`, `enablelabeldrags`, `enableshiftdragzoom`, `showzoombuttons`, `errordialogsactive`, `showmenubar`, `showtoolbar`, `showtoolbarhelp`, `customtoolbar`, `showalgebrainput`, `showreseticon`, `language`, `country`, `appletid`, `allowstylebar`, `randomize`, `randomseed`, `usebrowserforjs`, `showlogging`, `capturingthreshold`, `enablefilefeatures`, `enableundoredo`, `perspective`, `enable3d`, `enablecas`, `algebrainputposition`, `preventfocus`, `scalecontainerclass`, `autoheight`, `allowupscale`, `playbutton`, `scale`, `showanimationbutton`, `showfullscreenbutton`, `showsuggestionbuttons`, `showstarttooltip`, `rounding`, `buttonshadows`, `buttonrounding`, `buttonbordercolor`, `editorbackgroundcolor`, `editorforegroundcolor`, `textmode`, `showkeyboardonfocus`, `keyboardtype`, `transparentgraphics`, `disabledjavascript`, `detachedkeyboardparent` (see Shared attributes).
+
+**Data block:** The edited or imported construction.
+
+<details>
+<summary>JSON Schema</summary>
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/geogebra@2/schemas/construction.schema.json",
+  "title": "GeoGebra construction",
+  "description": "The construction as edited in the applet or imported; the widget writes it, never write it by hand. It wins over the src attribute, which the widget then removes.",
+  "type": "object",
+  "properties": {
+    "src": {
+      "type": "string",
+      "pattern": "^data:[^,]*;base64,",
+      "description": "The .ggb file (a zip archive) as a base64 data URL: \"data:application/vnd.geogebra.file;base64,…\". A value that does not start with \"data:\" is ignored."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/geogebra
-```
+**Events:**
+- `focus`: Fired when the GeoGebra applet gains focus.
+- `ggb-load`: Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
 
-```html
-<link href="@webwriter/geogebra/widgets/webwriter-geogebra-classic.css" rel="stylesheet">
-<script type="module" src="@webwriter/geogebra/widgets/webwriter-geogebra-classic.js"></script>
-<webwriter-geogebra-classic></webwriter-geogebra-classic>
-```
+**CSS parts:**
+- `applet`: The iframe that holds the GeoGebra applet.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `type` (`type`) | `"classic" \| "geometry" \| "3d" \| "suite" \| "evaluator" \| "scientific" \| "notes"` | app name, default: "classic". "graphing" …​ GeoGebra Graphing Calculator "geometry" …​ GeoGebra Geometry "3d" …​ GeoGebra 3D Graphing Calculator "classic" …​ GeoGebra Classic "suite" …​ GeoGebra Calculator Suite "evaluator" …​ Equation Editor "scientific" …​Scientific Calculator "notes" …​ GeoGebra Notes | `"classic"` | ✓ |
-| `showZoomButtons` (`showZoomButtons`) | `boolean` | States whether the zoom in / zoom out / home buttons should be shown in the Graphics View or not. Default: false | `true` | ✓ |
-| `showFullscreenButton` (`showFullscreenButton`) | `boolean` | Whether fullscreen button should be visible | `true` | ✓ |
-| `WebwriterGeogebraClassic.options` | - | - | `geogebraOptions` | ✗ |
-| `WebwriterGeogebraClassic.actions` | `object` | - | `{ importConstruction: { label: (widget: {msg: MsgFn}) => ({_: widget.msg("Import construction")}), input: {type: "file" as const, accept: ".ggb", multiple: false}, }, }` | ✗ |
-| `WebwriterGeogebraClassic.convertFrom` | `object` | - | `{".ggb": "importGgb"}` | ✗ |
-| `WebwriterGeogebraClassic.convertTo` | `object` | - | `{".ggb": "exportGgb", "image/png": "exportPng", "image/svg+xml": "exportSvg"}` | ✗ |
-| `msg` | `MsgFn` | - | - | ✗ |
-| `ggbStyles` (`ggbStyles`) | `string` | Custom CSS styles to apply to the GeoGebra applet. | - | ✗ |
-| `width` (`width`) | `number` | Applet width | `800` | ✓ |
-| `height` (`height`) | `number` | Applet height | `450` | ✓ |
-| `src` (`src`) | `string \| undefined` | Source of the GeoGebra file to load (base64-encoded string, material ID prefixed with "ggbid:", or file URL) | - | ✓ |
-| `borderColor` (`borderColor`) | `string` | Color of the border line drawn around the applet panel (as hex rgb string). Default: gray | `"gray"` | ✓ |
-| `borderRadius` (`borderRadius`) | `number` | Size of applet's border radius in pixels. | `1` | ✓ |
-| `enableRightClick` (`enableRightClick`) | `boolean` | States whether right clicks should be handled by the applet. Setting this parameter to "false" disables context menus, properties dialogs and right-click-zooming. Default: true. NB also enables/disables some keyboard shortcuts eg Delete and Ctrl + R (recompute all objects). Default: true | `true` | ✓ |
-| `enableLabelDrags` (`enableLabelDrags`) | `boolean` | States whether labels can be dragged. Default: true | `true` | ✓ |
-| `enableShiftDragZoom` (`enableShiftDragZoom`) | `boolean` | States whether the Graphics View(s) should be moveable using Shift mouse drag (or. Ctrl + mouse drag) or zoomable using Shift + mouse wheel (or Ctrl + mouse wheel). Setting this parameter to "false" disables moving and zooming of the drawing pad. Default: true | `true` | ✓ |
-| `errorDialogsActive` (`errorDialogsActive`) | `boolean` | States whether error dialogs will be shown if an invalid input is entered (using the Input Bar or JavaScript) Default: true | `true` | ✓ |
-| `showMenuBar` (`showMenuBar`) | `boolean` | States whether the menubar of GeoGebra should be shown in the applet. Default: false | `false` | ✓ |
-| `showToolBar` (`showToolBar`) | `boolean` | States whether the toolbar with the construction mode buttons should be shown in the applet. Default: false | `true` | ✓ |
-| `showToolBarHelp` (`showToolBarHelp`) | `boolean` | States whether the toolbar help text right to the toolbar buttons should be shown in the applet | `false` | ✓ |
-| `customToolBar` (`customToolBar`) | `string \| undefined` | Sets the toolbar according to a custom toolbar string where the int values are Toolbar Mode Values, `,` adds a separator within a menu, `\|` starts a new menu and `\|\|` adds a separator in the toolbar before starting a new menu. This will override the saved toolbar from the .ggb file / base64 string. Custom tools are numbered 100 001, 100 002, etc | - | ✓ |
-| `showAlgebraInput` (`showAlgebraInput`) | `boolean` | States whether the algebra input line (with input field, greek letters and command list) should be shown in the applet. Default: false | `true` | ✓ |
-| `showResetIcon` (`showResetIcon`) | `boolean` | States whether a small icon (GeoGebra ellipse) should be shown in the upper right corner of the applet. Clicking on this icon resets the applet (i.e. it reloads the file given in the filename parameter). Default: false | `false` | ✓ |
-| `language` (`language`) | `string \| undefined` | ISO language string. GeoGebra tries to set your local language automatically (if it is available among the supported languages, of course). The default language for unsupported languages is English. If you want to specify a certain language manually, please use this parameter. | - | ✓ |
-| `country` (`country`) | `string \| undefined` | ISO country string. This parameter only makes sense if you use it together with the language parameter. | - | ✓ |
-| `appletId` (`appletId`) | `string \| undefined` | This parameter allows you to specify the argument passed to the JavaScript function ggbOnInit(), which is called once the applet is fully initialised. This is useful when you have multiple applets on a page. | - | ✓ |
-| `allowStyleBar` (`allowStyleBar`) | `boolean` | Determines whether the Style Bar can be shown (or will be shown if just Graphics View 1 is showing). Default: false | `false` | ✓ |
-| `randomize` (`randomize`) | `boolean` | Determines whether random numbers should be randomized on file load. Useful when you want the app to reload in exactly the same state it was saved. Default: true | `true` | ✓ |
-| `randomSeed` (`randomSeed`) | `number \| undefined` | Specify seed for random numbers. Note that if you save a state of the app after user interacted with it and try to reload that state with the same randomSeed, you may get a different result. Use randomize for those use-cases. | - | ✓ |
-| `useBrowserForJs` (`useBrowserForJs`) | `boolean` | When true, GeoGebra: runs ggbOnInit from HTML, ignores ggbOnInit from file, and ignores JS update scripts of objects in file. When false, GeoGebra: ignores ggbOnInit from HTML (use appletOnLoad parameter of GGBApplet instead), runs ggbOnInit from file, and runs JS update scripts of objects in file. Default: false | `false` | ✓ |
-| `showLogging` (`showLogging`) | `boolean` | Determines whether logging is shown in the Browser's console. Default: false | `false` | ✓ |
-| `capturingThreshold` (`capturingThreshold`) | `number` | Determines the sensitivity of object selection. The default value of 3 is usually fine to select and drag objects both with the mouse and touch. Use larger values (e.g. 4 or 5) to make it easier to select and drag objects. Default: 3 | `3` | ✓ |
-| `enableFileFeatures` (`enableFileFeatures`) | `boolean` | Determines whether file saving, file loading, sign in and Options > Save settings are enabled. This argument is ignored when menubar is not showing. Default: true | `true` | ✓ |
-| `enableUndoRedo` (`enableUndoRedo`) | `boolean` | Determines whether Undo and Redo icons are shown. This argument is ignored when toolbar is not showing. Default: true | `true` | ✓ |
-| `perspective` (`perspective`) | `string \| undefined` | For values see SetPerspective_Command in the GeoGebra Manual. Just for a blank start ie shouldn't be used with material_id, filename or ggbBase64 parameters | - | ✓ |
-| `enable3d` (`enable3d`) | `boolean \| undefined` | Whether 3D should be enabled (for exam mode). | - | ✓ |
-| `enableCAS` (`enableCAS`) | `boolean \| undefined` | Whether CAS should be enabled (for exam mode). | - | ✓ |
-| `algebraInputPosition` (`algebraInputPosition`) | `"algebra" \| "top" \| "bottom" \| undefined` | Determines whether input bar should be shown in algebra, on top of the applet or under the applet. When left empty (default), the position depends on file. | - | ✓ |
-| `preventFocus` (`preventFocus`) | `boolean` | When set to true, this prevents the applet from getting focus automatically at the start. Default: false | `false` | ✓ |
-| `scaleContainerClass` (`scaleContainerClass`) | `string \| undefined` | Name of CSS class that is used as container; applet will scale to fit into the container. | - | ✓ |
-| `autoHeight` (`autoHeight`) | `boolean` | `true` to restrict the width of the applet and compute height automatically, add autoHeight: true. `false` if you want the applet to be restricted by both width and height of the container | `true` | ✓ |
-| `allowUpscale` (`allowUpscale`) | `boolean` | Determines whether automatic scaling may scale the applet up. Default: false | `false` | ✓ |
-| `playButton` (`playButton`) | `boolean` | Determines whether a preview image and a play button should be rendered in place of the applet. Pushing the play button initializes the applet. Default: false | `false` | ✓ |
-| `scale` (`scale`) | `number` | Ratio by which the applet should be scaled (eg. 2 makes the applet 2 times bigger, including all texts and UI elements). Default: 1 | `1` | ✓ |
-| `showAnimationButton` (`showAnimationButton`) | `boolean` | Whether animation button should be visible | `false` | ✓ |
-| `showSuggestionButtons` (`showSuggestionButtons`) | `boolean` | Whether suggestion buttons (special points, solve) in Algebra View should be visible | `false` | ✓ |
-| `showStartTooltip` (`showStartTooltip`) | `boolean` | Whether "Welcome" tooltip should be shown | `false` | ✓ |
-| `rounding` (`rounding`) | `string \| undefined` | String composed of number of decimal places and flags — valid flags are "s" for significant digits and "r" for rational numbers. Hence "10" means 10 decimal places, "10s" stands for 10 significant digits. | - | ✓ |
-| `buttonShadows` (`buttonShadows`) | `boolean` | Whether buttons should have shadow | `false` | ✓ |
-| `buttonRounding` (`buttonRounding`) | `number` | Relative radius of button's rounded border. The border radius in pixels is buttonRounding * height /2, where height is the height of the button. Default: 0.2 | `0.2` | ✓ |
-| `buttonBorderColor` (`buttonBorderColor`) | `string \| undefined` | Border color of buttons on the graphics view. Default is black, if the button background is white, otherwise one shade darker than the background color | - | ✓ |
-| `editorBackgroundColor` (`editorBackgroundColor`) | `string \| undefined` | Background color of the evaluator app | - | ✓ |
-| `editorForegroundColor` (`editorForegroundColor`) | `string \| undefined` | Foreground (text) color of the equation editor (appname = "evaluator") | - | ✓ |
-| `textmode` (`textmode`) | `boolean` | Whether editor is in text mode or not (appname = "evaluator"). Default: false | `false` | ✓ |
-| `showKeyboardOnFocus` (`showKeyboardOnFocus`) | `boolean \| undefined` | Whether to show keyboard when input is focused. When set to true, keyboard is always shown, for false it never appears, for auto it's shown unless closed by user. Default: true in evaluator app, auto in other apps | - | ✓ |
-| `keyboardType` (`keyboardType`) | `"scientific" \| "normal" \| "notes" \| undefined` | Which keyboard is shown for equation editor (appname = "evaluator") | - | ✓ |
-| `transparentGraphics` (`transparentGraphics`) | `boolean` | Whether the Graphics View and Graphics View 2 should be transparent | `false` | ✓ |
-| `disabledJavaScript` (`disabledJavaScript`) | `boolean` | Whether running JavaScript from material files is disabled or not. | `false` | ✓ |
-| `detachedKeyboardParent` (`detachedKeyboardParent`) | `string \| undefined` | When set, the keyboard should be attached to the first element in DOM that fits the selector. | - | ✓ |
+**CSS properties:**
+- `--ww-text-color`: Text color of the widget (the note shown when printing without a loaded applet).
+- `--ww-font-family`: Font of the widget.
+- `--ww-link-color`: Color of the focus ring around the applet.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `importConstruction(files)`: Replaces the construction with the first of the given .ggb files (the "Import construction" action).
+- `importGgb(file)`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
+- `exportGgb()`: The current construction as a .ggb file, or null when there is none.
+- `exportPng()`: A PNG picture of the graphics view, or null while the applet is not loaded.
+- `exportSvg()`: An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.
+- `focus(options)`: Focuses the applet's iframe.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `importConstruction` | - | `files: File[]`
-| `importGgb` | - | `file: File`
-| `exportGgb` | - | -
-| `exportPng` | - | -
-| `exportSvg` | - | -
-| `focus` | - | `options: FocusOptions`
+**Editing config:** `label: Geogebra Classic` · `importFormats: .ggb` · `exportFormats: .ggb, image/png, image/svg+xml` · `content: text*`
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+## Shared attributes
+Shared by `<webwriter-geogebra>`, `<webwriter-geogebra-geometry>`, `<webwriter-geogebra-3d>`, `<webwriter-geogebra-notes>`, `<webwriter-geogebra-scientific>`, `<webwriter-geogebra-classic>`:
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| focus | Fired when the GeoGebra applet gains focus. |
-| ggb-load | Fired when the GeoGebra API is ready. The event detail contains the API instance. |
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `ggbstyles` | `string` | Advanced: CSS text injected into the applet's iframe. It replaces the default rules, which align the app header (and on `<webwriter-geogebra>` also hide undo/redo). Usually leave unset. | - |
+| `type` | `"classic" \| "geometry" \| "3d" \| "suite" \| "evaluator" \| "scientific" \| "notes"` | The GeoGebra app. Each tag sets its own (see its description; the listed default is the classic tag's). Set it only to switch apps, e.g. to "evaluator": the equation editor, a math input field. | `"classic"` |
+| `width` | `number` | Initial applet width in pixels. The widget then fits the applet to its container (300 to 2100 px wide, 16:9), so this does not set the displayed size. | `800` |
+| `height` | `number` | Initial applet height in pixels. Like `width`, it does not set the displayed size (16:9, at least 18rem high). | `450` |
+| `src` | `string \| undefined` | Construction to load: "ggbid:<id>" for the material at geogebra.org/m/<id>, or the URL of a .ggb file. Leave out for a blank app. Edits and imports go to the data block instead. | - |
+| `bordercolor` | `string` | Color of the border line around the applet, e.g. "#cccccc". | `"gray"` |
+| `borderradius` | `number` | Corner radius of the applet border in pixels. | `1` |
+| `enablerightclick` | `"true" \| "false"` | Whether right-click opens context menus and object properties; "false" also turns off some shortcuts such as Delete. | `true` |
+| `enablelabeldrags` | `"true" \| "false"` | Whether learners can drag object labels. | `true` |
+| `enableshiftdragzoom` | `"true" \| "false"` | Whether learners can pan (Shift or Ctrl + drag) and zoom (Shift or Ctrl + wheel) the graphics view; "false" turns off moving and zooming the view altogether, so the visible area stays fixed. Hide the zoom buttons too, with `showzoombuttons="false"`. | `true` |
+| `showzoombuttons` | `"true" \| "false"` | Whether zoom in, zoom out and home buttons appear in the graphics view. | `true` |
+| `errordialogsactive` | `"true" \| "false"` | Whether invalid input shows an error dialog. | `true` |
+| `showmenubar` | `"true" \| "false"` | Whether GeoGebra's menu bar is shown. | `false` |
+| `showtoolbar` | `"true" \| "false"` | Whether the toolbar with the construction tools is shown; `customtoolbar` chooses its tools. | `true` |
+| `showtoolbarhelp` | `"true" \| "false"` | Whether a help text for the selected tool appears next to the toolbar. | `false` |
+| `customtoolbar` | `string \| undefined` | Tools in the toolbar: GeoGebra tool numbers, spaces between tools of one menu, "\|" before the next menu, "," a separator in a menu. "0 \| 1 \| 15 \| 10" gives Move, Point, Segment, Circle. Overrides the file's toolbar. | - |
+| `showalgebrainput` | `"true" \| "false"` | Whether the input line is shown, where learners type objects and commands such as f(x) = x^2 or Circle(A, 3). | `true` |
+| `showreseticon` | `"true" \| "false"` | Whether an icon in the upper right corner resets the applet to the construction it loaded with. | `false` |
+| `language` | `string \| undefined` | Applet language as an ISO 639-1 code such as "de". Usually leave out: the applet follows the nearest lang attribute, i.e. the document language. | - |
+| `country` | `string \| undefined` | ISO 3166 country code such as "AT" for a regional variant of the language. Left out, it is the region of the document language (none when `language` is set). | - |
+| `appletid` | `string \| undefined` | Id passed to GeoGebra as the applet id (the argument of ggbOnInit). Usually leave out. | - |
+| `allowstylebar` | `"true" \| "false"` | Whether the style bar (color, line style and label of the selected object) can be shown. | `false` |
+| `randomize` | `"true" \| "false"` | Whether random numbers in the construction are drawn anew on each load; "false" keeps the saved values. | `true` |
+| `randomseed` | `number \| undefined` | Integer seed for random numbers, so that every load draws the same values. | - |
+| `usebrowserforjs` | `"true" \| "false"` | Advanced: "true" ignores the scripts saved in the construction (ggbOnInit and object update scripts); "false" runs them. | `false` |
+| `showlogging` | `"true" \| "false"` | Whether GeoGebra writes log messages to the browser console. | `false` |
+| `capturingthreshold` | `number` | How easily pointer and touch select and drag objects; larger values (4 or 5) make it easier. | `3` |
+| `enablefilefeatures` | `"true" \| "false"` | Whether the menu offers saving, opening, sign-in and saving settings; matters only with `showmenubar`. `<webwriter-geogebra>` defaults to "false". | `true` |
+| `enableundoredo` | `"true" \| "false"` | No effect yet: the widget does not pass it to GeoGebra. Undo and redo show with the toolbar, except on `<webwriter-geogebra>`, whose `ggbstyles` hide them. | `true` |
+| `perspective` | `string \| undefined` | Views of a blank app (without `src`), as GeoGebra perspective letters: A algebra, G graphics, D graphics 2, T 3D graphics, S spreadsheet, C CAS, B probability, L construction protocol; e.g. "AG". | - |
+| `enable3d` | `"true" \| "false"` | Whether 3D graphics are available; "false" removes them, e.g. for a test. Left out, the app decides. | - |
+| `enablecas` | `"true" \| "false"` | Whether the CAS (symbolic algebra: Solve, Factor, …) is available; "false" turns it off, e.g. for a test. Left out, the app decides. | - |
+| `algebrainputposition` | `"algebra" \| "top" \| "bottom" \| undefined` | Where the input line appears: "algebra" inside the algebra view, "top" or "bottom" of the applet. Left out, the construction decides. | - |
+| `preventfocus` | `"true" \| "false"` | Whether the applet must not take the focus when it starts. | `false` |
+| `scalecontainerclass` | `string \| undefined` | GeoGebra's scaling container (a CSS class). Leave out: the widget already fits the applet to its container. | - |
+| `autoheight` | `"true" \| "false"` | Only with `scalecontainerclass`: whether GeoGebra computes the height from the width. | `true` |
+| `allowupscale` | `"true" \| "false"` | Only with `scalecontainerclass`: whether GeoGebra may scale the applet up. | `false` |
+| `playbutton` | `"true" \| "false"` | Whether a preview image with a play button stands in for the applet until a learner clicks it. | `false` |
+| `scale` | `number` | Scale factor of the whole applet, texts and buttons included; 2 doubles it. | `1` |
+| `showanimationbutton` | `"true" \| "false"` | Whether a play/pause button for animations (e.g. animated sliders) is shown in the graphics view. | `false` |
+| `showfullscreenbutton` | `"true" \| "false"` | Whether a fullscreen button is shown. | `true` |
+| `showsuggestionbuttons` | `"true" \| "false"` | Whether suggestion buttons (special points, solve) appear in the algebra view. | `false` |
+| `showstarttooltip` | `"true" \| "false"` | Whether GeoGebra's welcome tooltip appears at the start. | `false` |
+| `rounding` | `string \| undefined` | Displayed precision: decimal places, or significant digits with "s" ("2" rounds to 2 decimal places, "4s" to 4 significant digits). Left out, the construction decides. | - |
+| `buttonshadows` | `"true" \| "false"` | Whether buttons in the graphics view have shadows. | `false` |
+| `buttonrounding` | `number` | Corner radius of buttons in the graphics view, relative to half their height (radius = value × height / 2). | `0.2` |
+| `buttonbordercolor` | `string \| undefined` | Border color of buttons in the graphics view, e.g. "#000000". Left out: black on white buttons, otherwise a shade darker than the button. | - |
+| `editorbackgroundcolor` | `string \| undefined` | Background color of the equation editor (type "evaluator" only), e.g. "#ffffff". | - |
+| `editorforegroundcolor` | `string \| undefined` | Text color of the equation editor (type "evaluator" only), e.g. "#000000". | - |
+| `textmode` | `"true" \| "false"` | Whether the equation editor (type "evaluator") starts in text mode. | `false` |
+| `showkeyboardonfocus` | `"true" \| "false"` | Whether the on-screen keyboard opens when an input is focused: "true" always, "false" never. Left out: always in the equation editor, otherwise until the learner closes it. | - |
+| `keyboardtype` | `"scientific" \| "normal" \| "notes" \| undefined` | On-screen keyboard of the equation editor (type "evaluator"): "scientific", "normal" or "notes". | - |
+| `transparentgraphics` | `"true" \| "false"` | Whether the graphics views have a transparent background. | `false` |
+| `disabledjavascript` | `"true" \| "false"` | Whether JavaScript saved in the construction is blocked. | `false` |
+| `detachedkeyboardparent` | `string \| undefined` | CSS selector of an element to hold the on-screen keyboard. Leave out: the applet runs in the widget's own iframe. | - |
 
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| applet | The iframe that holds the GeoGebra applet. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-| `content` | `text*` |
-| `importFormats` | `.ggb` |
-| `exportFormats` | `.ggb,image/png,image/svg+xml` |
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+*Attributes configure a widget in HTML; properties, methods and events are its JavaScript API. Editing config describes how [WebWriter](https://webwriter.app) treats the widget.*
+<!-- webwriter:reference:end -->
 
 ---
-*Generated with @webwriter/build@1.15.0*
+*Generated with @webwriter/build@1.16.0*

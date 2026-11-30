@@ -75,6 +75,12 @@ describe("presentation", function () {
     assert.isTrue(await until(() => widget.shadowRoot.querySelector("iframe") !== frame));
   });
 
+  it("shows the zoom and fullscreen buttons unless an attribute turns them off", async function () {
+    const widget = await mountIn(`<webwriter-geogebra-classic showfullscreenbutton="false"></webwriter-geogebra-classic>`, "webwriter-geogebra-classic");
+    assert.isTrue(widget.ggbProperties.showZoomButtons);
+    assert.isFalse(widget.ggbProperties.showFullscreenButton);
+  });
+
   it("sizes the applet to the container at 300 and 2100 px", async function () {
     this.timeout(15000);
     const widget = await mountIn(`<div style="width: 300px"><webwriter-geogebra-classic></webwriter-geogebra-classic></div>`, "webwriter-geogebra-classic");

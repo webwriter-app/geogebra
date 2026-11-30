@@ -1,6 +1,6 @@
 {
   "name": "@webwriter/geogebra",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "description": "Use the mathematics learning apps of GeoGebra for algebra and geometry.",
   "keywords": [
     "webwriter-widget",
@@ -221,6 +221,7 @@
     "./preview/te": "./assets/preview-te.mp4",
     "./preview/ta": "./assets/preview-ta.mp4",
     "./preview/th": "./assets/preview-th.mp4",
+    "./schemas/*": "./schemas/*",
     "./editing-config.json": "./editing-config.json",
     "./custom-elements.json": "./custom-elements.json"
   },
