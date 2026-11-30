@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/geogebra@2/schemas/construction.schema.json",
+  "title": "GeoGebra construction",
+  "description": "The construction as edited in the applet or imported; the widget writes it, never write it by hand. It wins over the src attribute, which the widget then removes.",
+  "type": "object",
+  "properties": {
+    "src": {
+      "type": "string",
+      "pattern": "^data:[^,]*;base64,",
+      "description": "The .ggb file (a zip archive) as a base64 data URL: \"data:application/vnd.geogebra.file;base64,…\". A value that does not start with \"data:\" is ignored."
+    }
+  }
+}
