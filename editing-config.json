@@ -298,15 +298,7 @@
       "sw": "GeoGebra",
       "ha": "GeoGebra",
       "af": "GeoGebra"
-    },
-    "importFormats": [
-      ".ggb"
-    ],
-    "exportFormats": [
-      ".ggb",
-      "image/png",
-      "image/svg+xml"
-    ]
+    }
   },
   "./widgets/webwriter-geogebra-geometry": {
     "label": {
@@ -407,15 +399,7 @@
       "sw": "Jiometri ya GeoGebra",
       "ha": "Joomitiri na GeoGebra",
       "af": "GeoGebra Meetkunde"
-    },
-    "importFormats": [
-      ".ggb"
-    ],
-    "exportFormats": [
-      ".ggb",
-      "image/png",
-      "image/svg+xml"
-    ]
+    }
   },
   "./widgets/webwriter-geogebra-3d": {
     "label": {
@@ -516,15 +500,7 @@
       "sw": "GeoGebra 3D",
       "ha": "GeoGebra 3D",
       "af": "GeoGebra 3D"
-    },
-    "importFormats": [
-      ".ggb"
-    ],
-    "exportFormats": [
-      ".ggb",
-      "image/png",
-      "image/svg+xml"
-    ]
+    }
   },
   "./widgets/webwriter-geogebra-notes": {
     "label": {
@@ -625,15 +601,7 @@
       "sw": "Madokezo ya GeoGebra",
       "ha": "Bayanan GeoGebra",
       "af": "GeoGebra Notas"
-    },
-    "importFormats": [
-      ".ggb"
-    ],
-    "exportFormats": [
-      ".ggb",
-      "image/png",
-      "image/svg+xml"
-    ]
+    }
   },
   "./widgets/webwriter-geogebra-scientific": {
     "label": {
@@ -734,15 +702,7 @@
       "sw": "Kikokotoo cha kisayansi cha GeoGebra",
       "ha": "Kalkuletar kimiyya ta GeoGebra",
       "af": "GeoGebra Wetenskaplik"
-    },
-    "importFormats": [
-      ".ggb"
-    ],
-    "exportFormats": [
-      ".ggb",
-      "image/png",
-      "image/svg+xml"
-    ]
+    }
   },
   "./widgets/webwriter-geogebra-classic": {
     "label": {
@@ -843,14 +803,6 @@
       "sw": "GeoGebra ya kawaida",
       "ha": "GeoGebra na gargajiya",
       "af": "GeoGebra Klassiek"
-    },
-    "importFormats": [
-      ".ggb"
-    ],
-    "exportFormats": [
-      ".ggb",
-      "image/png",
-      "image/svg+xml"
-    ]
+    }
   }
 }

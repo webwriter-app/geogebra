@@ -1,6 +1,6 @@
 {
   "name": "@webwriter/geogebra",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "description": "Use the mathematics learning apps of GeoGebra for algebra and geometry.",
   "keywords": [
     "webwriter-widget",
@@ -21,8 +21,6 @@
     "widget-themeable",
     "widget-printable",
     "widget-stateful",
-    "widget-configurable",
-    "widget-testable",
     "algebra",
     "geometry",
     "spreadsheet",
@@ -140,15 +138,15 @@
   "dependencies": {
     "@lit/localize": "^0.12.2",
     "@shoelace-style/shoelace": "^2.20.1",
-    "@webwriter/lit": "^3.4.0",
-    "@webwriter/widget": "^1.6.0",
+    "@webwriter/lit": "^4.0.0",
+    "@webwriter/widget": "^2.0.0",
     "lit": "^3.3.3"
   },
   "devDependencies": {
     "@lit/localize-tools": "^0.8.2",
     "@types/chai": "^5.2.3",
     "@types/mocha": "^10.0.10",
-    "@webwriter/build": "^1.15.0",
+    "@webwriter/build": "^2.0.0",
     "chai": "^6.3.0",
     "mocha": "^12.0.3",
     "typescript": "^7.0.2"
@@ -224,75 +222,6 @@
     "./schemas/*": "./schemas/*",
     "./editing-config.json": "./editing-config.json",
     "./custom-elements.json": "./custom-elements.json"
-  },
-  "editingConfig": {
-    ".": {},
-    "./widgets/webwriter-geogebra": {
-      "content": "text*",
-      "importFormats": [
-        ".ggb"
-      ],
-      "exportFormats": [
-        ".ggb",
-        "image/png",
-        "image/svg+xml"
-      ]
-    },
-    "./widgets/webwriter-geogebra-geometry": {
-      "content": "text*",
-      "importFormats": [
-        ".ggb"
-      ],
-      "exportFormats": [
-        ".ggb",
-        "image/png",
-        "image/svg+xml"
-      ]
-    },
-    "./widgets/webwriter-geogebra-3d": {
-      "content": "text*",
-      "importFormats": [
-        ".ggb"
-      ],
-      "exportFormats": [
-        ".ggb",
-        "image/png",
-        "image/svg+xml"
-      ]
-    },
-    "./widgets/webwriter-geogebra-notes": {
-      "content": "text*",
-      "importFormats": [
-        ".ggb"
-      ],
-      "exportFormats": [
-        ".ggb",
-        "image/png",
-        "image/svg+xml"
-      ]
-    },
-    "./widgets/webwriter-geogebra-scientific": {
-      "content": "text*",
-      "importFormats": [
-        ".ggb"
-      ],
-      "exportFormats": [
-        ".ggb",
-        "image/png",
-        "image/svg+xml"
-      ]
-    },
-    "./widgets/webwriter-geogebra-classic": {
-      "content": "text*",
-      "importFormats": [
-        ".ggb"
-      ],
-      "exportFormats": [
-        ".ggb",
-        "image/png",
-        "image/svg+xml"
-      ]
-    }
   },
   "customElements": "custom-elements.json",
   "repository": "https://github.com/webwriter-app/geogebra"

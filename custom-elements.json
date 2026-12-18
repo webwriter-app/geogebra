@@ -28,6 +28,15 @@
             },
             {
               "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "GeogebraApp",
+                "module": "src/components/geogebra-app.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "msg",
               "type": {
                 "text": "MsgFn"
@@ -833,26 +842,9 @@
               "name": "importConstruction",
               "parameters": [
                 {
-                  "name": "files",
+                  "name": "[file]",
                   "type": {
                     "text": "File[]"
-                  }
-                }
-              ],
-              "description": "Replaces the construction with the first of the given .ggb files (the \"Import construction\" action).",
-              "inheritedFrom": {
-                "name": "GeogebraApp",
-                "module": "src/components/geogebra-app.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "importGgb",
-              "parameters": [
-                {
-                  "name": "file",
-                  "type": {
-                    "text": "File"
                   }
                 }
               ],
@@ -874,7 +866,7 @@
             {
               "kind": "method",
               "name": "exportPng",
-              "description": "A PNG picture of the graphics view, or null while the applet is not loaded.",
+              "description": "A PNG picture of the graphics view, or null when the view is unavailable.",
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -883,25 +875,7 @@
             {
               "kind": "method",
               "name": "exportSvg",
-              "description": "An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.",
-              "inheritedFrom": {
-                "name": "GeogebraApp",
-                "module": "src/components/geogebra-app.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "focus",
-              "parameters": [
-                {
-                  "name": "options",
-                  "optional": true,
-                  "type": {
-                    "text": "FocusOptions"
-                  }
-                }
-              ],
-              "description": "Focuses the applet's iframe.",
+              "description": "An SVG of the active 2D view, or null if unsupported, unavailable or timed out after 8 seconds.",
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -1650,6 +1624,16 @@
           ],
           "events": [
             {
+              "name": "optionschange",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "GeogebraApp",
+                "module": "src/components/geogebra-app.ts"
+              }
+            },
+            {
               "name": "focus",
               "type": {
                 "text": "FocusEvent"
@@ -1731,6 +1715,15 @@
               "description": "The GeoGebra app. Each tag sets its own (see its description; the listed default is the classic tag's). Set it only to switch apps, e.g. to \"evaluator\": the equation editor, a math input field.",
               "attribute": "type",
               "reflects": true,
+              "inheritedFrom": {
+                "name": "GeogebraApp",
+                "module": "src/components/geogebra-app.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -2543,26 +2536,9 @@
               "name": "importConstruction",
               "parameters": [
                 {
-                  "name": "files",
+                  "name": "[file]",
                   "type": {
                     "text": "File[]"
-                  }
-                }
-              ],
-              "description": "Replaces the construction with the first of the given .ggb files (the \"Import construction\" action).",
-              "inheritedFrom": {
-                "name": "GeogebraApp",
-                "module": "src/components/geogebra-app.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "importGgb",
-              "parameters": [
-                {
-                  "name": "file",
-                  "type": {
-                    "text": "File"
                   }
                 }
               ],
@@ -2584,7 +2560,7 @@
             {
               "kind": "method",
               "name": "exportPng",
-              "description": "A PNG picture of the graphics view, or null while the applet is not loaded.",
+              "description": "A PNG picture of the graphics view, or null when the view is unavailable.",
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -2593,25 +2569,7 @@
             {
               "kind": "method",
               "name": "exportSvg",
-              "description": "An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.",
-              "inheritedFrom": {
-                "name": "GeogebraApp",
-                "module": "src/components/geogebra-app.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "focus",
-              "parameters": [
-                {
-                  "name": "options",
-                  "optional": true,
-                  "type": {
-                    "text": "FocusOptions"
-                  }
-                }
-              ],
-              "description": "Focuses the applet's iframe.",
+              "description": "An SVG of the active 2D view, or null if unsupported, unavailable or timed out after 8 seconds.",
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -3360,6 +3318,16 @@
           ],
           "events": [
             {
+              "name": "optionschange",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "GeogebraApp",
+                "module": "src/components/geogebra-app.ts"
+              }
+            },
+            {
               "name": "focus",
               "type": {
                 "text": "FocusEvent"
@@ -3441,6 +3409,15 @@
               "description": "The GeoGebra app. Each tag sets its own (see its description; the listed default is the classic tag's). Set it only to switch apps, e.g. to \"evaluator\": the equation editor, a math input field.",
               "attribute": "type",
               "reflects": true,
+              "inheritedFrom": {
+                "name": "GeogebraApp",
+                "module": "src/components/geogebra-app.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -4253,26 +4230,9 @@
               "name": "importConstruction",
               "parameters": [
                 {
-                  "name": "files",
+                  "name": "[file]",
                   "type": {
                     "text": "File[]"
-                  }
-                }
-              ],
-              "description": "Replaces the construction with the first of the given .ggb files (the \"Import construction\" action).",
-              "inheritedFrom": {
-                "name": "GeogebraApp",
-                "module": "src/components/geogebra-app.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "importGgb",
-              "parameters": [
-                {
-                  "name": "file",
-                  "type": {
-                    "text": "File"
                   }
                 }
               ],
@@ -4294,7 +4254,7 @@
             {
               "kind": "method",
               "name": "exportPng",
-              "description": "A PNG picture of the graphics view, or null while the applet is not loaded.",
+              "description": "A PNG picture of the graphics view, or null when the view is unavailable.",
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -4303,25 +4263,7 @@
             {
               "kind": "method",
               "name": "exportSvg",
-              "description": "An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.",
-              "inheritedFrom": {
-                "name": "GeogebraApp",
-                "module": "src/components/geogebra-app.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "focus",
-              "parameters": [
-                {
-                  "name": "options",
-                  "optional": true,
-                  "type": {
-                    "text": "FocusOptions"
-                  }
-                }
-              ],
-              "description": "Focuses the applet's iframe.",
+              "description": "An SVG of the active 2D view, or null if unsupported, unavailable or timed out after 8 seconds.",
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -5070,6 +5012,16 @@
           ],
           "events": [
             {
+              "name": "optionschange",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "GeogebraApp",
+                "module": "src/components/geogebra-app.ts"
+              }
+            },
+            {
               "name": "focus",
               "type": {
                 "text": "FocusEvent"
@@ -5151,6 +5103,15 @@
               "description": "The GeoGebra app. Each tag sets its own (see its description; the listed default is the classic tag's). Set it only to switch apps, e.g. to \"evaluator\": the equation editor, a math input field.",
               "attribute": "type",
               "reflects": true,
+              "inheritedFrom": {
+                "name": "GeogebraApp",
+                "module": "src/components/geogebra-app.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -5963,26 +5924,9 @@
               "name": "importConstruction",
               "parameters": [
                 {
-                  "name": "files",
+                  "name": "[file]",
                   "type": {
                     "text": "File[]"
-                  }
-                }
-              ],
-              "description": "Replaces the construction with the first of the given .ggb files (the \"Import construction\" action).",
-              "inheritedFrom": {
-                "name": "GeogebraApp",
-                "module": "src/components/geogebra-app.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "importGgb",
-              "parameters": [
-                {
-                  "name": "file",
-                  "type": {
-                    "text": "File"
                   }
                 }
               ],
@@ -6004,7 +5948,7 @@
             {
               "kind": "method",
               "name": "exportPng",
-              "description": "A PNG picture of the graphics view, or null while the applet is not loaded.",
+              "description": "A PNG picture of the graphics view, or null when the view is unavailable.",
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -6013,25 +5957,7 @@
             {
               "kind": "method",
               "name": "exportSvg",
-              "description": "An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.",
-              "inheritedFrom": {
-                "name": "GeogebraApp",
-                "module": "src/components/geogebra-app.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "focus",
-              "parameters": [
-                {
-                  "name": "options",
-                  "optional": true,
-                  "type": {
-                    "text": "FocusOptions"
-                  }
-                }
-              ],
-              "description": "Focuses the applet's iframe.",
+              "description": "An SVG of the active 2D view, or null if unsupported, unavailable or timed out after 8 seconds.",
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -6780,6 +6706,16 @@
           ],
           "events": [
             {
+              "name": "optionschange",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "GeogebraApp",
+                "module": "src/components/geogebra-app.ts"
+              }
+            },
+            {
               "name": "focus",
               "type": {
                 "text": "FocusEvent"
@@ -6861,6 +6797,15 @@
               "description": "The GeoGebra app. Each tag sets its own (see its description; the listed default is the classic tag's). Set it only to switch apps, e.g. to \"evaluator\": the equation editor, a math input field.",
               "attribute": "type",
               "reflects": true,
+              "inheritedFrom": {
+                "name": "GeogebraApp",
+                "module": "src/components/geogebra-app.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -7673,26 +7618,9 @@
               "name": "importConstruction",
               "parameters": [
                 {
-                  "name": "files",
+                  "name": "[file]",
                   "type": {
                     "text": "File[]"
-                  }
-                }
-              ],
-              "description": "Replaces the construction with the first of the given .ggb files (the \"Import construction\" action).",
-              "inheritedFrom": {
-                "name": "GeogebraApp",
-                "module": "src/components/geogebra-app.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "importGgb",
-              "parameters": [
-                {
-                  "name": "file",
-                  "type": {
-                    "text": "File"
                   }
                 }
               ],
@@ -7714,7 +7642,7 @@
             {
               "kind": "method",
               "name": "exportPng",
-              "description": "A PNG picture of the graphics view, or null while the applet is not loaded.",
+              "description": "A PNG picture of the graphics view, or null when the view is unavailable.",
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -7723,25 +7651,7 @@
             {
               "kind": "method",
               "name": "exportSvg",
-              "description": "An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.",
-              "inheritedFrom": {
-                "name": "GeogebraApp",
-                "module": "src/components/geogebra-app.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "focus",
-              "parameters": [
-                {
-                  "name": "options",
-                  "optional": true,
-                  "type": {
-                    "text": "FocusOptions"
-                  }
-                }
-              ],
-              "description": "Focuses the applet's iframe.",
+              "description": "An SVG of the active 2D view, or null if unsupported, unavailable or timed out after 8 seconds.",
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -8490,6 +8400,16 @@
           ],
           "events": [
             {
+              "name": "optionschange",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "GeogebraApp",
+                "module": "src/components/geogebra-app.ts"
+              }
+            },
+            {
               "name": "focus",
               "type": {
                 "text": "FocusEvent"
@@ -8614,6 +8534,15 @@
               },
               "description": "Advanced: CSS text injected into the applet's iframe. It replaces the default rules, which align the app header (and on `<webwriter-geogebra>` also hide undo/redo). Usually leave unset.",
               "attribute": "ggbstyles",
+              "inheritedFrom": {
+                "name": "GeogebraApp",
+                "module": "src/components/geogebra-app.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -9383,26 +9312,9 @@
               "name": "importConstruction",
               "parameters": [
                 {
-                  "name": "files",
+                  "name": "[file]",
                   "type": {
                     "text": "File[]"
-                  }
-                }
-              ],
-              "description": "Replaces the construction with the first of the given .ggb files (the \"Import construction\" action).",
-              "inheritedFrom": {
-                "name": "GeogebraApp",
-                "module": "src/components/geogebra-app.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "importGgb",
-              "parameters": [
-                {
-                  "name": "file",
-                  "type": {
-                    "text": "File"
                   }
                 }
               ],
@@ -9424,7 +9336,7 @@
             {
               "kind": "method",
               "name": "exportPng",
-              "description": "A PNG picture of the graphics view, or null while the applet is not loaded.",
+              "description": "A PNG picture of the graphics view, or null when the view is unavailable.",
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -9433,25 +9345,7 @@
             {
               "kind": "method",
               "name": "exportSvg",
-              "description": "An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.",
-              "inheritedFrom": {
-                "name": "GeogebraApp",
-                "module": "src/components/geogebra-app.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "focus",
-              "parameters": [
-                {
-                  "name": "options",
-                  "optional": true,
-                  "type": {
-                    "text": "FocusOptions"
-                  }
-                }
-              ],
-              "description": "Focuses the applet's iframe.",
+              "description": "An SVG of the active 2D view, or null if unsupported, unavailable or timed out after 8 seconds.",
               "inheritedFrom": {
                 "name": "GeogebraApp",
                 "module": "src/components/geogebra-app.ts"
@@ -10199,6 +10093,16 @@
             }
           ],
           "events": [
+            {
+              "name": "optionschange",
+              "type": {
+                "text": "Event"
+              },
+              "inheritedFrom": {
+                "name": "GeogebraApp",
+                "module": "src/components/geogebra-app.ts"
+              }
+            },
             {
               "name": "focus",
               "type": {

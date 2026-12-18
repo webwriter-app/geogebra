@@ -1,12 +1,12 @@
 <!-- webwriter:metadata:start -->
-# Geogebra (`@webwriter/geogebra@2.2.0`)
-[License: MIT](LICENSE) · Version 2.2.0 · `npm install @webwriter/geogebra`
+# GeoGebra (`@webwriter/geogebra@2.3.0`)
+[License: MIT](LICENSE) · Version 2.3.0 · `npm install @webwriter/geogebra`
 
 Use the mathematics learning apps of GeoGebra for algebra and geometry.
 <!-- webwriter:metadata:end -->
 
 <!-- webwriter:manual:start -->
-GeoGebra's math apps as widgets. They load GeoGebra from geogebra.org, so readers need an internet connection.
+GeoGebra's math apps as widgets. They load GeoGebra from geogebra.org, so readers need an internet connection. Focusing a widget delegates keyboard focus to its applet iframe.
 
 **Which tag.** `<webwriter-geogebra-geometry>` for ruler-and-compass constructions; `<webwriter-geogebra-classic>` for graphs with algebra view, spreadsheet or CAS, and whenever you set `perspective`; `<webwriter-geogebra-3d>` for 3D; `<webwriter-geogebra>` (Calculator Suite) when learners should pick the calculator; `<webwriter-geogebra-scientific>` for a plain calculator; `<webwriter-geogebra-notes>` for a whiteboard. For the equation editor, add `type="evaluator"` to any tag.
 
@@ -26,10 +26,9 @@ GeoGebra's math apps as widgets. They load GeoGebra from geogebra.org, so reader
 
 <!-- webwriter:reference:start -->
 ## Usage
-Each widget is a custom element with a script and a stylesheet. From a CDN:
+Each widget is a custom element with a script. From a CDN:
 
 ```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/dist/widgets/webwriter-geogebra.css" rel="stylesheet">
 <script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/geogebra/dist/widgets/webwriter-geogebra.js"></script>
 <webwriter-geogebra></webwriter-geogebra>
 ```
@@ -72,6 +71,8 @@ Unlike the other tags, it has no undo and redo buttons (its `ggbstyles` hide the
 - `focus`: Fired when the GeoGebra applet gains focus.
 - `ggb-load`: Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
 
+**Other events:** `optionschange`
+
 **CSS parts:**
 - `applet`: The iframe that holds the GeoGebra applet.
 
@@ -81,14 +82,12 @@ Unlike the other tags, it has no undo and redo buttons (its `ggbstyles` hide the
 - `--ww-link-color`: Color of the focus ring around the applet.
 
 **Methods:**
-- `importConstruction(files)`: Replaces the construction with the first of the given .ggb files (the "Import construction" action).
-- `importGgb(file)`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
+- `importConstruction([file])`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
 - `exportGgb()`: The current construction as a .ggb file, or null when there is none.
-- `exportPng()`: A PNG picture of the graphics view, or null while the applet is not loaded.
-- `exportSvg()`: An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.
-- `focus(options)`: Focuses the applet's iframe.
+- `exportPng()`: A PNG picture of the graphics view, or null when the view is unavailable.
+- `exportSvg()`: An SVG of the active 2D view, or null if unsupported, unavailable or timed out after 8 seconds.
 
-**Editing config:** `label: Geogebra` · `importFormats: .ggb` · `exportFormats: .ggb, image/png, image/svg+xml` · `content: text*`
+**Editing config:** `label: GeoGebra`
 
 ## `WebwriterGeogebraGeometry` (`<webwriter-geogebra-geometry>`)
 
@@ -124,6 +123,8 @@ GeoGebra Geometry (type "geometry"): ruler-and-compass constructions with points
 - `focus`: Fired when the GeoGebra applet gains focus.
 - `ggb-load`: Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
 
+**Other events:** `optionschange`
+
 **CSS parts:**
 - `applet`: The iframe that holds the GeoGebra applet.
 
@@ -133,14 +134,12 @@ GeoGebra Geometry (type "geometry"): ruler-and-compass constructions with points
 - `--ww-link-color`: Color of the focus ring around the applet.
 
 **Methods:**
-- `importConstruction(files)`: Replaces the construction with the first of the given .ggb files (the "Import construction" action).
-- `importGgb(file)`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
+- `importConstruction([file])`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
 - `exportGgb()`: The current construction as a .ggb file, or null when there is none.
-- `exportPng()`: A PNG picture of the graphics view, or null while the applet is not loaded.
-- `exportSvg()`: An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.
-- `focus(options)`: Focuses the applet's iframe.
+- `exportPng()`: A PNG picture of the graphics view, or null when the view is unavailable.
+- `exportSvg()`: An SVG of the active 2D view, or null if unsupported, unavailable or timed out after 8 seconds.
 
-**Editing config:** `label: Geogebra Geometry` · `importFormats: .ggb` · `exportFormats: .ggb, image/png, image/svg+xml` · `content: text*`
+**Editing config:** `label: GeoGebra Geometry`
 
 ## `WebwriterGeogebra3d` (`<webwriter-geogebra-3d>`)
 
@@ -176,6 +175,8 @@ GeoGebra 3D Graphing Calculator (type "3d"): plot surfaces, planes, solids and p
 - `focus`: Fired when the GeoGebra applet gains focus.
 - `ggb-load`: Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
 
+**Other events:** `optionschange`
+
 **CSS parts:**
 - `applet`: The iframe that holds the GeoGebra applet.
 
@@ -185,14 +186,12 @@ GeoGebra 3D Graphing Calculator (type "3d"): plot surfaces, planes, solids and p
 - `--ww-link-color`: Color of the focus ring around the applet.
 
 **Methods:**
-- `importConstruction(files)`: Replaces the construction with the first of the given .ggb files (the "Import construction" action).
-- `importGgb(file)`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
+- `importConstruction([file])`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
 - `exportGgb()`: The current construction as a .ggb file, or null when there is none.
-- `exportPng()`: A PNG picture of the graphics view, or null while the applet is not loaded.
-- `exportSvg()`: An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.
-- `focus(options)`: Focuses the applet's iframe.
+- `exportPng()`: A PNG picture of the graphics view, or null when the view is unavailable.
+- `exportSvg()`: An SVG of the active 2D view, or null if unsupported, unavailable or timed out after 8 seconds.
 
-**Editing config:** `label: Geogebra-3d` · `importFormats: .ggb` · `exportFormats: .ggb, image/png, image/svg+xml` · `content: text*`
+**Editing config:** `label: GeoGebra 3D`
 
 ## `WebwriterGeogebraNotes` (`<webwriter-geogebra-notes>`)
 
@@ -228,6 +227,8 @@ GeoGebra Notes (type "notes"): a whiteboard with pen, shapes, text and math inpu
 - `focus`: Fired when the GeoGebra applet gains focus.
 - `ggb-load`: Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
 
+**Other events:** `optionschange`
+
 **CSS parts:**
 - `applet`: The iframe that holds the GeoGebra applet.
 
@@ -237,14 +238,12 @@ GeoGebra Notes (type "notes"): a whiteboard with pen, shapes, text and math inpu
 - `--ww-link-color`: Color of the focus ring around the applet.
 
 **Methods:**
-- `importConstruction(files)`: Replaces the construction with the first of the given .ggb files (the "Import construction" action).
-- `importGgb(file)`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
+- `importConstruction([file])`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
 - `exportGgb()`: The current construction as a .ggb file, or null when there is none.
-- `exportPng()`: A PNG picture of the graphics view, or null while the applet is not loaded.
-- `exportSvg()`: An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.
-- `focus(options)`: Focuses the applet's iframe.
+- `exportPng()`: A PNG picture of the graphics view, or null when the view is unavailable.
+- `exportSvg()`: An SVG of the active 2D view, or null if unsupported, unavailable or timed out after 8 seconds.
 
-**Editing config:** `label: Geogebra Notes` · `importFormats: .ggb` · `exportFormats: .ggb, image/png, image/svg+xml` · `content: text*`
+**Editing config:** `label: GeoGebra Notes`
 
 ## `WebwriterGeogebraScientific` (`<webwriter-geogebra-scientific>`)
 
@@ -280,6 +279,8 @@ GeoGebra Scientific Calculator (type "scientific"): a calculator for fractions, 
 - `focus`: Fired when the GeoGebra applet gains focus.
 - `ggb-load`: Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
 
+**Other events:** `optionschange`
+
 **CSS parts:**
 - `applet`: The iframe that holds the GeoGebra applet.
 
@@ -289,14 +290,12 @@ GeoGebra Scientific Calculator (type "scientific"): a calculator for fractions, 
 - `--ww-link-color`: Color of the focus ring around the applet.
 
 **Methods:**
-- `importConstruction(files)`: Replaces the construction with the first of the given .ggb files (the "Import construction" action).
-- `importGgb(file)`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
+- `importConstruction([file])`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
 - `exportGgb()`: The current construction as a .ggb file, or null when there is none.
-- `exportPng()`: A PNG picture of the graphics view, or null while the applet is not loaded.
-- `exportSvg()`: An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.
-- `focus(options)`: Focuses the applet's iframe.
+- `exportPng()`: A PNG picture of the graphics view, or null when the view is unavailable.
+- `exportSvg()`: An SVG of the active 2D view, or null if unsupported, unavailable or timed out after 8 seconds.
 
-**Editing config:** `label: Geogebra Scientific` · `importFormats: .ggb` · `exportFormats: .ggb, image/png, image/svg+xml` · `content: text*`
+**Editing config:** `label: GeoGebra Scientific`
 
 ## `WebwriterGeogebraClassic` (`<webwriter-geogebra-classic>`)
 
@@ -332,6 +331,8 @@ GeoGebra Classic (type "classic"): the full app with algebra, graphics, spreadsh
 - `focus`: Fired when the GeoGebra applet gains focus.
 - `ggb-load`: Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
 
+**Other events:** `optionschange`
+
 **CSS parts:**
 - `applet`: The iframe that holds the GeoGebra applet.
 
@@ -341,14 +342,12 @@ GeoGebra Classic (type "classic"): the full app with algebra, graphics, spreadsh
 - `--ww-link-color`: Color of the focus ring around the applet.
 
 **Methods:**
-- `importConstruction(files)`: Replaces the construction with the first of the given .ggb files (the "Import construction" action).
-- `importGgb(file)`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
+- `importConstruction([file])`: Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive.
 - `exportGgb()`: The current construction as a .ggb file, or null when there is none.
-- `exportPng()`: A PNG picture of the graphics view, or null while the applet is not loaded.
-- `exportSvg()`: An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer.
-- `focus(options)`: Focuses the applet's iframe.
+- `exportPng()`: A PNG picture of the graphics view, or null when the view is unavailable.
+- `exportSvg()`: An SVG of the active 2D view, or null if unsupported, unavailable or timed out after 8 seconds.
 
-**Editing config:** `label: Geogebra Classic` · `importFormats: .ggb` · `exportFormats: .ggb, image/png, image/svg+xml` · `content: text*`
+**Editing config:** `label: GeoGebra Classic`
 
 ## Shared attributes
 Shared by `<webwriter-geogebra>`, `<webwriter-geogebra-geometry>`, `<webwriter-geogebra-3d>`, `<webwriter-geogebra-notes>`, `<webwriter-geogebra-scientific>`, `<webwriter-geogebra-classic>`:
@@ -415,4 +414,4 @@ Shared by `<webwriter-geogebra>`, `<webwriter-geogebra-geometry>`, `<webwriter-g
 <!-- webwriter:reference:end -->
 
 ---
-*Generated with @webwriter/build@1.16.0*
+*Generated with @webwriter/build@2.0.0*

@@ -37,12 +37,28 @@ describe("language and declarations", function () {
     assert.equal(widget.localize.getLocale(), "en");
   });
 
+  it("persists both checkbox states through the applet's explicit boolean attributes", async function () {
+    const widget = await mount(`<webwriter-geogebra></webwriter-geogebra>`);
+    const names = Object.keys(widget.options).filter(name => widget.options[name].type === "checkbox");
+    assert.includeMembers(names, ["enableRightClick", "showMenuBar"]);
+    for (const name of names) assert.strictEqual(widget.options[name].attribute, false, name);
+    for (const value of [false, true]) {
+      for (const name of names) widget[name] = value;
+      await widget.updateComplete;
+      const reopened = await mount(widget.outerHTML);
+      for (const name of names) {
+        assert.strictEqual(reopened[name], value, name);
+        assert.strictEqual(widget.getAttribute(name.toLowerCase()), String(value), name);
+      }
+    }
+  });
+
   it("still declares the options and actions", async function () {
     const el = await mount(`<webwriter-geogebra></webwriter-geogebra>`);
-    assert.equal(el.options.type.control, "select");
-    assert.equal(el.options.enableRightClick.type, Boolean);
+    assert.equal(el.options.type.type, "select");
+    assert.equal(el.options.enableRightClick.type, "checkbox");
     assert.isOk(el.options.showToolBar);
-    assert.equal(el.actions.importConstruction.input.accept, ".ggb");
+    assert.equal(el.options.importConstruction.accept, ".ggb");
   });
 });
 

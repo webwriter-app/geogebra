@@ -51,6 +51,14 @@ for (const mode of ["read", "edit"] as const) {
       assert.isTrue(await until(() => el.src === SRC_B), `src is ${el.src}`);
     });
 
+    it("clears the embedded construction when undo restores an empty block", async function () {
+      const el = await mount(`<webwriter-geogebra${attrs}><script type="application/json" slot="data">${json(SRC_A)}</script></webwriter-geogebra>`);
+      assert.isTrue(await until(() => el.src === SRC_A));
+      dataBlock(el)!.textContent = "{}";
+      assert.isTrue(await until(() => el.src === undefined));
+      assert.isNull(el.exportGgb());
+    });
+
     it("keeps a file URL as an attribute and not in the block", async function () {
       const el = await mount(`<webwriter-geogebra${attrs}></webwriter-geogebra>`);
       el.src = "https://example.org/a.ggb";
