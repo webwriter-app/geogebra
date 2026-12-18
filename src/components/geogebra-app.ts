@@ -1,3 +1,4 @@
+import { checkFileSize } from "@webwriter/widget/messages/shared"
 import { LitElementWw } from "@webwriter/lit"
 import { localizer } from "@webwriter/lit/localize"
 import { jsonData } from "@webwriter/lit/data"
@@ -36,7 +37,8 @@ declare global {
  *
  * Conversions: a `.ggb` file replaces the construction (import) and the current construction downloads as `.ggb` (export).
  * `image/png` and `image/svg+xml` export the picture of the graphics view; both need the loaded applet and are lossy
- * (no construction steps, no algebra view). A file that is no zip archive is refused before the widget changes.
+ * (no construction steps, no algebra view). The 3D view cannot export SVG and Scientific cannot export PNG.
+ * A file that is no zip archive is refused before the widget changes.
  *
  * @data {schemas/construction.schema.json} - The edited or imported construction.
  * @part applet - The iframe that holds the GeoGebra applet.
@@ -47,20 +49,21 @@ declare global {
  * @fires ggb-load - Fired when the GeoGebra applet has loaded; `detail.api` is the applet's GeoGebra API (evalCommand, getBase64, …).
  */
 export class GeogebraApp extends LitElementWw {
+  static shadowRootOptions = {...LitElementWw.shadowRootOptions, delegatesFocus: true}
   static styles = geogebraAppStyles
 
-  static options = geogebraOptions
-
-  static actions = {
-    importConstruction: {
-      label: (widget: {msg: MsgFn}) => ({_: widget.msg("Import construction")}),
-      input: {type: "file" as const, accept: ".ggb", multiple: false},
-    },
+  get options() {
+    return {
+      ...geogebraOptions(this),
+      exportGgb: { type: "button" as const, disabled: !this.api && !dataUrlPayload(this.src), label: { _: "Export GeoGebra", de: "GeoGebra exportieren" } },
+      exportPng: { type: "button" as const, disabled: !this.api || this.type === "scientific", label: { _: "Export PNG", de: "PNG exportieren" } },
+      exportSvg: { type: "button" as const, disabled: !this.api || this.type === "3d", label: { _: "Export SVG", de: "SVG exportieren" } },
+      importConstruction: {
+        type: "file" as const, accept: ".ggb", multiple: false,
+        label: {_: this.msg("Import construction")},
+      },
+    }
   }
-
-  static convertFrom = {".ggb": "importGgb"}
-
-  static convertTo = {".ggb": "exportGgb", "image/png": "exportPng", "image/svg+xml": "exportSvg"}
 
   // The labels of the options are computed with msg, so the editor reads them again after a language change.
   protected readonly localize = localizer(this, {
@@ -77,6 +80,7 @@ export class GeogebraApp extends LitElementWw {
     defaults: {},
     changed: ({src}) => {
       if (typeof src === "string" && src.startsWith("data:")) this.src = src
+      else if (this.src?.startsWith("data:")) this.src = undefined
     },
   })
 
@@ -463,6 +467,8 @@ export class GeogebraApp extends LitElementWw {
   private srcFrame = 0
   @state()
   private accessor ready = false
+  @state()
+  private accessor unavailable = false
 
   private resizer?: ResizeObserver
   private resizeFrame = 0
@@ -475,9 +481,15 @@ export class GeogebraApp extends LitElementWw {
   connectedCallback(): void {
     super.connectedCallback()
     this.listeners = new AbortController()
+    this.ownerDocument.defaultView?.addEventListener("online", () => {
+      if (!this.unavailable) return
+      this.unavailable = false
+      this.resetKey++
+    }, {signal: this.listeners.signal})
     this.addEventListener("ggb-load", (e) => {
       const api = e.detail.api
       this.api = api
+      this.unavailable = false
       this.ready = true
       this.observeSize()
       api.registerAddListener(this.updateSrc)
@@ -519,11 +531,16 @@ export class GeogebraApp extends LitElementWw {
       this.writeSrc()
     }
     this.api = undefined
+    this.paramUpdateMap = undefined
+    this.unavailable = false
   }
 
   protected updated(changed: PropertyValues<this>): void {
     super.updated(changed)
 
+    if (changed.has("type") || changed.has("src") || (changed as Map<PropertyKey, unknown>).has("ready")) {
+      this.dispatchEvent(new Event("optionschange", { bubbles: true, composed: true }))
+    }
     if (changed.has("src")) this.#data.set({src: this.src?.startsWith("data:") ? this.src : undefined})
 
     const api = this.api
@@ -570,15 +587,9 @@ export class GeogebraApp extends LitElementWw {
     }
   }
 
-  /** Replaces the construction with the first of the given .ggb files (the "Import construction" action). */
-  async importConstruction(files: File[]) {
-    const file = files[0]
-    if (!file || !this.isConnected) return
-    this.src = ggbDataUrl(bytesToBase64(new Uint8Array(await file.arrayBuffer())))
-  }
-
   /** Reads a .ggb file and returns a function that replaces the construction with it; throws for a file that is no zip archive. */
-  async importGgb(file: File) {
+  async importConstruction([file]: File[]) {
+    await checkFileSize(this, file, 8)
     const bytes = new Uint8Array(await file.arrayBuffer())
     if (!isGgbArchive(bytes)) throw new Error(this.msg("The file is not a GeoGebra construction (.ggb)."))
     const src = ggbDataUrl(bytesToBase64(bytes))
@@ -592,20 +603,22 @@ export class GeogebraApp extends LitElementWw {
     return new File([base64ToBytes(base64) as BlobPart], "construction.ggb", {type: GGB_MEDIA_TYPE})
   }
 
-  /** A PNG picture of the graphics view, or null while the applet is not loaded. */
+  /** A PNG picture of the graphics view, or null when the view is unavailable. */
   exportPng() {
+    // The scientific calculator has no bitmap graphics view. Its API throws on export.
+    if (this.type === "scientific") return null
     const base64 = this.api?.getPNGBase64(1, false, 72)
     if (!base64) return null
     return new File([base64ToBytes(base64) as BlobPart], "construction.png", {type: "image/png"})
   }
 
-  /** An SVG picture of the graphics view, or null while the applet is not loaded or after 8 seconds without an answer. */
+  /** An SVG of the active 2D view, or null if unsupported, unavailable or timed out after 8 seconds. */
   exportSvg() {
     const api = this.api
-    if (!api) return null
+    if (!api || this.type === "3d") return null
     return new Promise<File | null>(resolve => {
       const timeout = setTimeout(() => resolve(null), 8000)
-      api.exportSVG((svg: string) => {
+      api.exportSVG((svg: string | null) => {
         clearTimeout(timeout)
         resolve(svg ? new File([svg], "construction.svg", {type: "image/svg+xml"}) : null)
       })
@@ -642,13 +655,20 @@ export class GeogebraApp extends LitElementWw {
     doc.body.append(ggbEl);
     const deployScript = doc.createElement("script")
     deployScript.src = "https://www.geogebra.org/apps/deployggb.js"
+    const current = () => this.isConnected && this.renderRoot.querySelector("iframe") === iframe && iframe.contentDocument === doc
+    deployScript.addEventListener("error", () => {
+      if (current() && !this.ready) this.unavailable = true
+    }, {once: true})
     deployScript.addEventListener("load", () => {
+      if (!current()) return
       const createScript = doc.createElement("script")
       createScript.textContent = `
         const applet = new GGBApplet({${JSON.stringify(this.ggbProperties).slice(1, -1)}, appletOnLoad: api => document.dispatchEvent(new CustomEvent("ggb-load", {bubbles: true, composed: true, detail: {api}}))})
         applet.inject("ggb-element")
       `
-      doc.addEventListener("ggb-load", (e) => this.dispatchEvent(new CustomEvent("ggb-load", {bubbles: true, composed: true, detail: (e as CustomEvent<{api: GeogebraAPI}>).detail})))
+      doc.addEventListener("ggb-load", (e) => {
+        if (current()) this.dispatchEvent(new CustomEvent("ggb-load", {bubbles: true, composed: true, detail: (e as CustomEvent<{api: GeogebraAPI}>).detail}))
+      }, {once: true})
       doc.body.append(createScript)
     })
     doc.body.append(deployScript)
@@ -673,26 +693,22 @@ export class GeogebraApp extends LitElementWw {
     this.resizer.observe(iframe)
   }
 
-  /** Focuses the applet's iframe. */
-  focus(options?: FocusOptions) {
-    this.renderRoot.querySelector("iframe")?.focus(options)
-  }
-
   private resetIFrame() {
     if(!this.api) {
       return
     }
 
     this.api = undefined
+    this.paramUpdateMap = undefined
     this.ready = false
     this.resetKey++
   }
 
   render() {
     return html`
-      <div class="applet" ?data-ready=${this.ready}>
+      <div class="applet" ?data-ready=${this.ready} ?data-unavailable=${this.unavailable}>
       ${keyed(this.resetKey, html`<iframe id="ggb" part="applet" title=${this.msg("GeoGebra applet")} @load=${(e: Event) => this.initializeIFrame(e.target as HTMLIFrameElement)}></iframe>`)}
-      <p class="print-note">${this.msg("Interactive content: open the document online to use the GeoGebra applet.")}</p>
+      <p class="print-note" role="status">${this.msg("Interactive content: open the document online to use the GeoGebra applet.")}</p>
       </div>
     `
   }

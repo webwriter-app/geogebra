@@ -32,7 +32,8 @@ describe("presentation", function () {
 
   it("keeps its runtime state out of the authored attributes and focuses the applet", async function () {
     const widget = await mountIn(`<webwriter-geogebra-classic></webwriter-geogebra-classic>`, "webwriter-geogebra-classic");
-    widget.focus();
+    assert.isTrue(widget.shadowRoot.delegatesFocus);
+    widget.focus({preventScroll: true});
     assert.equal(widget.shadowRoot.activeElement, widget.shadowRoot.querySelector("iframe"));
     assert.deepEqual([...widget.attributes].map((attribute: Attr) => attribute.name).filter((name: string) => name.startsWith("data-")), []);
   });
@@ -40,6 +41,26 @@ describe("presentation", function () {
     get: (target, key: string) => key in target ? target[key] : () => undefined,
   });
   const connect = (widget: any, api: unknown) => widget.dispatchEvent(new CustomEvent("ggb-load", {detail: {api}}));
+
+  it("reports an unavailable applet and retries when the connection returns", async function () {
+    const widget = await mountIn(`<webwriter-geogebra-classic></webwriter-geogebra-classic>`, "webwriter-geogebra-classic");
+    const root = widget.shadowRoot;
+    const frame = root.querySelector("iframe");
+    const script = () => frame.contentDocument?.querySelector("script[src]");
+    assert.isTrue(await until(() => !!script()));
+    script().dispatchEvent(new Event("error"));
+    await widget.updateComplete;
+    const note = root.querySelector('[role="status"]');
+    assert.isNotEmpty(note.textContent);
+    assert.notEqual(getComputedStyle(note).display, "none");
+    assert.equal(getComputedStyle(frame).display, "none");
+    widget.ownerDocument.defaultView.dispatchEvent(new Event("online"));
+    await widget.updateComplete;
+    assert.notStrictEqual(root.querySelector("iframe"), frame);
+    connect(widget, fakeApi([]));
+    await widget.updateComplete;
+    assert.equal(getComputedStyle(note).display, "none");
+  });
 
   it("keeps the applet mounted when a construction edit is saved", async function () {
     const widget = await mountIn(`<webwriter-geogebra-classic></webwriter-geogebra-classic>`, "webwriter-geogebra-classic");

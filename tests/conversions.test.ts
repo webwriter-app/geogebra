@@ -15,10 +15,9 @@ const ggbFile = (bytes: Uint8Array, name = "valid.ggb") => new File([bytes as Bl
 describe("conversions", function () {
   afterEach(unmountAll);
 
-  it("declares the same file keys in the runtime maps", function () {
-    const widget = customElements.get(TAG) as any;
-    assert.deepEqual(Object.keys(widget.convertFrom), [".ggb"]);
-    assert.deepEqual(Object.keys(widget.convertTo), [".ggb", "image/png", "image/svg+xml"]);
+  it("declares construction and image file actions", async function () {
+    const widget = await mountIn(`<${TAG}></${TAG}>`, TAG);
+    assert.containsAllKeys(widget.options, ["importConstruction", "exportGgb", "exportPng", "exportSvg"]);
   });
 
   it("encodes and decodes the bytes of a construction", function () {
@@ -29,7 +28,7 @@ describe("conversions", function () {
 
   it("imports a .ggb file only when the apply function runs", async function () {
     const widget = await mountIn(`<${TAG} src="https://example.org/a.ggb"></${TAG}>`, TAG);
-    const apply = await widget.importGgb(ggbFile(zip));
+    const apply = await widget.importConstruction([ggbFile(zip)]);
     assert.equal(widget.src, "https://example.org/a.ggb");
     apply();
     assert.equal(widget.src, `data:application/vnd.geogebra.file;base64,${bytesToBase64(zip)}`);
@@ -38,7 +37,7 @@ describe("conversions", function () {
   it("refuses a file that is no zip archive without touching the widget", async function () {
     const widget = await mountIn(`<${TAG}></${TAG}>`, TAG);
     let message = "";
-    try { await widget.importGgb(ggbFile(new TextEncoder().encode("not a zip"), "bad.ggb")) }
+    try { await widget.importConstruction([ggbFile(new TextEncoder().encode("not a zip"), "bad.ggb")]) }
     catch (error) { message = (error as Error).message }
     assert.match(message, /GeoGebra construction/);
     assert.isUndefined(widget.src);
@@ -57,8 +56,27 @@ describe("conversions", function () {
     // Round trip: the exported bytes are a valid import for a second widget.
     const again = await mountIn(`<${TAG}></${TAG}>`, TAG);
     widget.api = {getBase64: () => bytesToBase64(zip)};
-    (await again.importGgb(await widget.exportGgb()))();
+    (await again.importConstruction([await widget.exportGgb()]))();
     assert.equal(again.src, `data:application/vnd.geogebra.file;base64,${bytesToBase64(zip)}`);
+  });
+
+  it("offers only image formats supported by the active applet", async function () {
+    const widget = await mountIn(`<${TAG}></${TAG}>`, TAG);
+    assert.isTrue(widget.options.exportPng.disabled);
+    assert.isTrue(widget.options.exportSvg.disabled);
+    widget.type = "scientific";
+    await widget.updateComplete;
+    widget.api = {getPNGBase64: () => assert.fail("no PNG view in Scientific")};
+    assert.isTrue(widget.options.exportPng.disabled);
+    assert.isFalse(widget.options.exportSvg.disabled);
+    assert.isNull(widget.exportPng());
+    widget.api = undefined;
+    widget.type = "3d";
+    await widget.updateComplete;
+    widget.api = {exportSVG: () => assert.fail("no SVG view in 3D")};
+    assert.isFalse(widget.options.exportPng.disabled);
+    assert.isTrue(widget.options.exportSvg.disabled);
+    assert.isNull(widget.exportSvg());
   });
 
   it("exports the picture through the applet and declines without an applet", async function () {

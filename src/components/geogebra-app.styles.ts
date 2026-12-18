@@ -28,6 +28,15 @@ export const geogebraAppStyles = css`
     display: none;
   }
 
+  .applet[data-unavailable] iframe {
+    display: none;
+  }
+
+  .applet[data-unavailable] .print-note {
+    display: block;
+    padding: 0.75rem;
+  }
+
   @media print {
     :host {
       max-width: 100%;
